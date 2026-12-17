@@ -29,7 +29,7 @@ Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...), então 
 
 ## Identidade visual
 
-Cores oficiais do Hospital Amecor: verde-escuro `#084638` (títulos, botões e faixa lateral), verde principal `#14A983` (barras e destaques), vermelho-escuro `#9F3131` e vermelho `#E7304C` (alertas). Fundo branco. O logo é o arquivo oficial (versão branca, para fundo escuro), usado sem alterações. O âmbar usado em avisos (“Sem LNT”, prazos próximos) não faz parte da paleta: é uma cor de status, para não confundir aviso com erro.
+Cores oficiais do Hospital Amecor: verde-escuro `#084638` (títulos, botões e faixa lateral), verde principal `#14A983` (barras e destaques), vermelho-escuro `#9F3131` e vermelho `#E7304C` (alertas). Fundo branco. O logo é o arquivo oficial (versão branca, para fundo escuro), usado sem alterações. Só essas cores são usadas. Para distinguir aviso de erro sem uma cor extra: o erro é preenchido em vermelho-escuro e o aviso só tem contorno.
 
 ## Áreas por perfil
 

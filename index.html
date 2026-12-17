@@ -9,7 +9,7 @@
   --bg:#FFFFFF; --surface:#FFFFFF; --tint:#EDF7F3; --ink:#16181A; --muted:#5F6B66; --faint:#8E9A95;
   --line:#D9E3DE; --line-soft:#E8EFEC;
   --accent:#084638; --accent-hover:#0B5C48; --accent-ink:#084638; --accent-soft:#E3F5EF; --brand:#14A983;
-  --ok:#0B6B52; --ok-bg:#E3F5EF; --warn:#9A5B07; --warn-bg:#FAEFD9; --bad:#9F3131; --bad-bg:#FBE6E9; --idle:#4F5B56; --idle-bg:#EDF2F0;
+  --ok:#0B6B52; --ok-bg:#E3F5EF; --warn:#9F3131; --warn-bg:#FBE6E9; --bad:#9F3131; --bad-bg:#FBE6E9; --idle:#4F5B56; --idle-bg:#EDF2F0;
   --radius:10px; --shadow:0 1px 2px rgba(8,70,56,.06),0 4px 16px rgba(8,70,56,.05);
   --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
@@ -81,8 +81,8 @@ label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
 /* pills */
 .pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
-.pill.warn{background:var(--warn-bg);color:var(--warn)}
-.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.warn{background:#fff;color:#9F3131;box-shadow:inset 0 0 0 1px #9F3131}
+.pill.bad{background:#9F3131;color:#fff}
 .pill.idle{background:var(--idle-bg);color:var(--idle)}
 .pill.acc{background:var(--accent-soft);color:var(--accent-ink)}
 /* table */
@@ -112,7 +112,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .todo:last-child{border-bottom:0}
 .todo .body{flex:1;min-width:0}
 .dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
-.dot.bad{background:#E7304C}.dot.warn{background:#D9961B}.dot.acc{background:var(--brand)}
+.dot.bad{background:#E7304C}.dot.warn{background:#9F3131}.dot.acc{background:var(--brand)}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(20,24,28,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -160,7 +160,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .modal h2{font-size:17px;margin-bottom:4px}
 .modal p{color:var(--muted);margin:0 0 16px}
 .err{color:var(--bad);font-size:13px;margin-top:6px}
-.notice{padding:11px 14px;border-radius:8px;background:var(--warn-bg);color:#6E4306;font-size:13px;margin-bottom:16px}
+.notice{padding:11px 14px;border-radius:8px;background:var(--warn-bg);color:#6B1E1E;font-size:13px;margin-bottom:16px}
 .notice.info{background:var(--accent-soft);color:var(--accent-ink)}
 .seg{display:inline-flex;background:var(--tint);padding:3px;border-radius:9px;border:1px solid var(--line)}
 .seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:550;color:var(--muted)}
@@ -561,7 +561,7 @@ VIEWS.painel=function(){
    '<div class="legend"><span>Barra = efetivos ÷ previstos nas turmas executadas. “—” indica que ainda não houve turma.</span></div></div></div>'+
   '<div class="row2" style="margin-bottom:22px"><div class="card"><div class="card-h"><h2>Treinamentos por mês</h2></div><div class="card-b"><div class="months">'+
    mes.map(function(n,i){return '<div><b>'+(n||'')+'</b><i style="height:'+Math.round(n/max*90)+'%"></i>'+MESES[i].slice(0,3)+'</div>'}).join('')+'</div></div></div>'+
-   '<div class="card"><div class="card-h"><h2>Por prioridade</h2></div><div class="card-b">'+['Alta','Média','Baixa'].map(function(c){return '<div class="hbar" style="grid-template-columns:90px 1fr 40px"><span class="lbl">'+c+'</span><div class="track"><i style="width:'+pct(crit[c]||0,S.records.length)+'%;background:'+(c==='Alta'?'var(--bad)':c==='Média'?'#D9961B':'#A7AEB8')+'"></i></div><span class="val">'+(crit[c]||0)+'</span></div>'}).join('')+'</div></div></div>'+
+   '<div class="card"><div class="card-h"><h2>Por prioridade</h2></div><div class="card-b">'+['Alta','Média','Baixa'].map(function(c){return '<div class="hbar" style="grid-template-columns:90px 1fr 40px"><span class="lbl">'+c+'</span><div class="track"><i style="width:'+pct(crit[c]||0,S.records.length)+'%;background:'+(c==='Alta'?'#E7304C':c==='Média'?'#9F3131':'#A7B3AE')+'"></i></div><span class="val">'+(crit[c]||0)+'</span></div>'}).join('')+'</div></div></div>'+
   '<div class="card"><div class="card-h"><h2>Quadro por gerência</h2></div><div class="tablewrap"><table><thead><tr><th>Gerência</th><th class="num">Quadro ativo</th><th class="num">Cursos</th><th class="num">Previstos</th><th class="num">Efetivos</th><th class="num">Adesão</th><th class="num">Validados</th><th class="num">Eficazes</th></tr></thead><tbody>'+
    linhas.map(function(l){return '<tr><td class="t-main">'+esc(l.g)+'</td><td class="num">'+l.quadro+'</td><td class="num">'+l.s.total+'</td><td class="num">'+l.s.prevTotal+'</td><td class="num">'+l.s.efet+'</td><td class="num">'+(l.s.prevExec?l.s.adesao+'%':'—')+'</td><td class="num">'+l.s.validados+'</td><td class="num">'+l.s.eficazes+'</td></tr>'}).join('')+'</tbody></table></div></div>';
 };
