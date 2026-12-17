@@ -27,6 +27,18 @@ Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...) e o bot�
 | Estrutura | Quadro oficial de gerências e setores (base do cálculo de participantes) |
 | Configurações | Link para gestores, senha do RH, exportação e backup |
 
+## Áreas por perfil
+
+O RH é o dono do processo, então as duas áreas são diferentes:
+
+| | RH | Gestor |
+|---|---|---|
+| Primeira tela | **Central do RH**: fila de validação, cobertura da LNT por gerência, pendências para cobrar | **Meu painel**: indicadores e pendências da própria gerência |
+| Menu | Processo + **Gestão do RH** (Painel, Estrutura, Configurações), em tema escuro | Só Meu painel, Meus treinamentos, Execução e Eficácia |
+| Dados vistos | Todas as gerências | Só a própria gerência e treinamentos de "todas as gerências" |
+| Validar LNT | Sim, individual ou em lote | Não |
+| Páginas do RH por endereço | Acesso | Redirecionado ao Meu painel |
+
 ## Regras de negócio
 
 - **Adesão** = participantes efetivos ÷ previstos, contando só turmas realizadas ou em andamento. O original dividia por todos os previstos, inclusive turmas ainda não realizadas, e subestimava o resultado.

@@ -163,6 +163,20 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .topbar{display:none}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.tools3{grid-template-columns:2fr 1fr 1fr}
+.rh .side{background:#0B3C49;border-right-color:#0B3C49;color:#fff}
+.rh .brand span{color:#9FC3CB}
+.rh .nav a{color:#E4F0F2}
+.rh .nav a:hover{background:rgba(255,255,255,.08)}
+.rh .nav a.on{background:rgba(255,255,255,.16);color:#fff}
+.rh .nav a .count{background:#E9A23B;color:#3A2503}
+.rh .nav-label{color:#7FA9B3}
+.rh .side-foot{border-top-color:rgba(255,255,255,.14)}
+.rh .who:hover{background:rgba(255,255,255,.08)}
+.rh .avatar{background:#fff;color:#0B3C49}
+.rh .who small{color:#9FC3CB}
+.rh .who strong{color:#fff}
 @media (max-width:980px){
   .app{grid-template-columns:minmax(0,1fr)}
   .page-head h1{font-size:21px}.actions{width:100%}
@@ -172,7 +186,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .main{padding:20px 16px 60px}
   .grid4{grid-template-columns:1fr 1fr}.pipe{grid-template-columns:1fr 1fr}.pipe a{border-bottom:1px solid var(--line-soft)}
   .tools{grid-template-columns:1fr 1fr}.tools>:first-child{grid-column:1/-1}
-  .hbar{grid-template-columns:110px 1fr 56px}.row3,.row2,.orgform{grid-template-columns:1fr!important}.months{gap:3px}
+  .hbar{grid-template-columns:110px 1fr 56px}.row3,.row2,.orgform{grid-template-columns:minmax(0,1fr)!important}.card-h{flex-wrap:wrap}.todo{flex-wrap:wrap}.todo .body{flex-basis:60%}.months{gap:3px}
   .topbar{display:block}
 }
 @media print{.side,.actions,.tools,.drawer,.scrim{display:none!important}.app{display:block}.main{padding:0}}
@@ -356,28 +370,40 @@ function closeModal(){$('#modal').classList.remove('on')}
 
 /* ---------- roteamento por endereço (#/pagina) ---------- */
 var PAGES=[
- {id:'inicio',t:'Início',i:'home'},{id:'planejamento',t:'Planejamento',i:'plan',c:function(){return S.records.length}},
+ {id:'inicio',t:'Central do RH',tg:'Meu painel',i:'home',c:function(){return isRH()?S.records.filter(function(r){return !r.validado}).length:null}},
+ {id:'planejamento',t:'Planejamento',tg:'Meus treinamentos',i:'plan',c:function(){return escopo().length}},
  {id:'execucao',t:'Execução',i:'exec'},{id:'eficacia',t:'Eficácia',i:'eff'},
- {id:'painel',t:'Painel',i:'chart'},{id:'estrutura',t:'Estrutura',i:'org'},{id:'configuracoes',t:'Configurações',i:'cfg'}
+ {id:'painel',t:'Painel',i:'chart',rh:1,g:'Gestão do RH'},{id:'estrutura',t:'Estrutura',i:'org',rh:1,g:'Gestão do RH'},{id:'configuracoes',t:'Configurações',i:'cfg',rh:1,g:'Gestão do RH'}
 ];
+function pTitle(p){return isRH()?p.t:(p.tg||p.t)}
+/* O gestor só enxerga a própria gerência (e treinamentos de todas as gerências); o RH enxerga tudo */
+function escopo(){return isRH()||!S.gerencia?S.records:S.records.filter(function(r){return r.gerencia===S.gerencia||r.gerencia===TODAS})}
 var filtro={q:'',ger:'',mes:'',ciclo:''};
-function rota(){var h=(location.hash||'#/inicio').replace('#/','').split('?')[0];return PAGES.some(function(p){return p.id===h})?h:'inicio'}
+function rota(){var h=(location.hash||'#/inicio').replace('#/','').split('?')[0];return PAGES.some(function(p){return p.id===h&&(isRH()||!p.rh)})?h:'inicio'}
 function renderNav(){
   var r=rota();
-  $('#nav').innerHTML=PAGES.map(function(p){
-    return '<a href="#/'+p.id+'" class="'+(p.id===r?'on':'')+'"'+(p.id===r?' aria-current="page"':'')+'>'+ico(p.i)+p.t+(p.c?'<span class="count">'+p.c()+'</span>':'')+'</a>'
-  }).join('');
+  document.body.classList.toggle('rh',isRH());
+  var out='',last='';
+  PAGES.forEach(function(p){
+    if(p.rh&&!isRH())return;
+    var grp=isRH()?(p.g||'Processo'):'';
+    if(grp&&grp!==last){out+='<div class="nav-label">'+grp+'</div>';last=grp}
+    var c=p.c?p.c():null;
+    out+='<a href="#/'+p.id+'" class="'+(p.id===r?'on':'')+'"'+(p.id===r?' aria-current="page"':'')+'>'+ico(p.i)+pTitle(p)+(c?'<span class="count">'+c+'</span>':'')+'</a>';
+  });
+  $('#nav').innerHTML=out;
   $('#whoName').textContent=S.name||'Identificar-se';
   $('#whoRole').textContent=(isRH()?'RH · acesso completo':'Gestor'+(S.gerencia?' · '+S.gerencia:''));
   $('#avatar').textContent=(S.name||'?').trim().charAt(0).toUpperCase()||'?';
 }
 function render(){
   renderNav();var r=rota();
-  document.title=PAGES.filter(function(p){return p.id===r})[0].t+' · Amecor Treinamento e Eficácia';
+  document.title=pTitle(PAGES.filter(function(p){return p.id===r})[0])+' · Amecor Treinamento e Eficácia';
+  if((location.hash||'').replace('#/','')!==r&&location.hash)history.replaceState(null,'','#/'+r);
   $('#view').innerHTML=VIEWS[r]();
   if(VIEWS_AFTER[r])VIEWS_AFTER[r]();
 }
-function pageHead(t,sub,acts){return '<div class="page-head"><div><h1>'+esc(t)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><div class="actions">'+(acts||'')+'</div></div>'}
+function pageHead(t,sub,acts){return '<div class="page-head"><div><div class="eyebrow">'+(isRH()?ico('lock')+'Área do RH':'Área do gestor'+(S.gerencia?' · '+esc(S.gerencia):''))+'</div><h1>'+esc(t)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><div class="actions">'+(acts||'')+'</div></div>'}
 function kpi(l,n,s,p){return '<div class="card kpi"><small>'+esc(l)+'</small><div class="n">'+n+'</div><div class="s">'+s+'</div>'+(p==null?'':'<div class="bar"><i style="width:'+Math.min(100,p)+'%"></i></div>')+'</div>'}
 function btnNovo(){return '<button class="btn primary" type="button" data-action="novo">'+ico('plus')+'Nova LNT</button>'}
 function newTabLink(id){return '<a class="btn" href="#/'+id+'" target="_blank" rel="noopener" title="Abrir esta página em uma nova aba">'+ico('tab')+'Nova aba</a>'}
@@ -392,52 +418,70 @@ function filtrar(rs){
   });
 }
 function filtroBar(){
-  return '<div class="tools"><div><label class="sr" for="fq">Pesquisar</label><input id="fq" type="search" placeholder="Pesquisar tema, setor, público ou líder" value="'+esc(filtro.q)+'" data-filter="q"></div>'+
+  return '<div class="tools'+(isRH()?'':' tools3')+'"><div><label class="sr" for="fq">Pesquisar</label><input id="fq" type="search" placeholder="Pesquisar tema, setor, público ou líder" value="'+esc(filtro.q)+'" data-filter="q"></div>'+
   '<div><label class="sr" for="fc">Ciclo</label><select id="fc" data-filter="ciclo"><option value="">Todos os ciclos</option><option'+(filtro.ciclo==='LNT 2027'?' selected':'')+'>LNT 2027</option><option'+(filtro.ciclo==='Fechamento 2026'?' selected':'')+'>Fechamento 2026</option></select></div>'+
-  '<div><label class="sr" for="fg">Gerência</label><select id="fg" data-filter="ger"><option value="">Todas as gerências</option>'+gerencias().concat([TODAS]).map(function(g){return '<option'+(filtro.ger===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select></div>'+
+  (isRH()?'<div><label class="sr" for="fg">Gerência</label><select id="fg" data-filter="ger"><option value="">Todas as gerências</option>'+gerencias().concat([TODAS]).map(function(g){return '<option'+(filtro.ger===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select></div>':'')+
   '<div><label class="sr" for="fm">Mês</label><select id="fm" data-filter="mes"><option value="">Todos os meses</option>'+MESES.map(function(m){return '<option'+(filtro.mes===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div></div>';
 }
 
 var VIEWS={}, VIEWS_AFTER={};
 
 /* ===== INÍCIO ===== */
-VIEWS.inicio=function(){
-  var rs=S.records, st=stats(rs);
-  var porEtapa={validar:0,executar:0,avaliar:0};rs.forEach(function(r){var e=etapa(r).k;if(porEtapa[e]!=null)porEtapa[e]++});
-  var tarefas=[];
+function tarefasDe(rs){
+  var t=[];
   rs.forEach(function(r){
-    if(!r.validado&&isRH())tarefas.push({tone:'acc',t:'Validar LNT',d:r.tema+' · '+r.setor,go:'planejamento',id:r.id,w:3});
-    if(execAtrasada(r))tarefas.push({tone:'bad',t:'Execução em atraso',d:r.tema+' · previsto para '+r.mes,go:'execucao',id:r.id,w:1});
+    var onde=r.gerencia===TODAS?'todas as gerências':r.gerencia;
+    if(execAtrasada(r))t.push({tone:'bad',t:'Execução em atraso',d:r.tema+' · '+onde+' · previsto para '+r.mes,go:'execucao',id:r.id,w:1});
     var ef=eficaciaPrazoInfo(r);
-    if(ef&&ef.atrasada)tarefas.push({tone:'bad',t:'Avaliação de eficácia vencida',d:r.tema+' · venceu em '+br(ef.data),go:'eficacia',id:r.id,w:0});
-    else if(ef&&ef.proxima)tarefas.push({tone:'warn',t:'Avaliar eficácia em '+ef.dias+' dia(s)',d:r.tema+' · prazo '+br(ef.data),go:'eficacia',id:r.id,w:2});
-    if(r.statusExecucao==='Realizado'&&!r.presenca)tarefas.push({tone:'warn',t:'Lista de presença não conferida',d:r.tema+' · '+r.setor,go:'execucao',id:r.id,w:4});
+    if(ef&&ef.atrasada)t.push({tone:'bad',t:'Avaliação de eficácia vencida',d:r.tema+' · '+onde+' · venceu em '+br(ef.data),go:'eficacia',id:r.id,w:0});
+    else if(ef&&ef.proxima)t.push({tone:'warn',t:'Avaliar eficácia em '+ef.dias+' dia(s)',d:r.tema+' · '+onde+' · prazo '+br(ef.data),go:'eficacia',id:r.id,w:2});
+    if(r.statusExecucao==='Realizado'&&!r.presenca)t.push({tone:'warn',t:'Lista de presença não conferida',d:r.tema+' · '+onde,go:'execucao',id:r.id,w:4});
   });
-  tarefas.sort(function(a,b){return a.w-b.w});
-  var passos=[
-   ['1 · Planejar',st.total,'treinamentos na LNT','planejamento'],
-   ['2 · Validar',st.validados,'validados pelo RH','planejamento'],
-   ['3 · Executar',st.executados,'realizados, com '+st.efet+' participante(s)','execucao'],
-   ['4 · Avaliar',st.avaliados,'com parecer de eficácia','eficacia'],
-   ['5 · Comprovar',st.eficazes,'eficazes com evidência','eficacia']
-  ];
-  return pageHead('Visão geral','Acompanhe cada treinamento da necessidade até a comprovação de eficácia.',btnNovo()+newTabLink('inicio'))+
-  '<div class="grid4">'+
-   kpi('Treinamentos mapeados',st.total,st.horasPlan+' h-pessoa planejadas',null)+
+  return t.sort(function(a,b){return a.w-b.w});
+}
+function atencaoCard(ts,rh){
+  return '<div class="card"><div class="card-h"><h2>'+(rh?'Pendências para cobrar':'O que precisa de atenção')+'</h2><span class="pill idle">'+ts.length+'</span></div>'+
+   (ts.length?ts.slice(0,8).map(function(t){return '<div class="todo"><span class="dot '+t.tone+'"></span><div class="body"><b>'+esc(t.t)+'</b><div class="t-sub">'+esc(t.d)+'</div></div>'+
+     (rh?'<button class="btn sm" type="button" data-action="whats" data-id="'+esc(t.id)+'">'+ico('msg')+'Cobrar</button>':'')+
+     '<button class="btn sm" type="button" data-action="goto" data-go="'+t.go+'" data-id="'+esc(t.id)+'">Abrir</button></div>'}).join('')+(ts.length>8?'<div class="todo"><span class="hint">+ '+(ts.length-8)+' item(ns) nas outras páginas</span></div>':''):empty('Nada pendente','Todos os treinamentos estão em dia.'))+'</div>';
+}
+function funilCard(st){
+  var passos=[['1 · Planejar',st.total,'treinamentos na LNT','planejamento'],['2 · Validar',st.validados,'validados pelo RH','planejamento'],
+   ['3 · Executar',st.executados,'realizados, com '+st.efet+' participante(s)','execucao'],['4 · Avaliar',st.avaliados,'com parecer de eficácia','eficacia'],['5 · Comprovar',st.eficazes,'eficazes com evidência','eficacia']];
+  return '<div class="card" style="margin-bottom:22px"><div class="card-h"><h2>Funil do ciclo</h2><span class="hint" style="margin:0">Quantos treinamentos chegaram em cada etapa</span></div><div class="pipe">'+
+   passos.map(function(p){return '<a href="#/'+p[3]+'"><div class="step">'+p[0]+'</div><div class="big">'+p[1]+'</div><div class="desc">'+p[2]+'</div></a>'}).join('')+'</div></div>';
+}
+function kpisCard(st){
+  return '<div class="grid4">'+kpi('Treinamentos mapeados',st.total,st.horasPlan+' h-pessoa planejadas',null)+
    kpi('Adesão nas turmas realizadas',st.adesao+'%',st.efet+' de '+st.prevExec+' previstos',st.adesao)+
    kpi('Validados pelo RH',pct(st.validados,st.total)+'%',st.validados+' de '+st.total,pct(st.validados,st.total))+
-   kpi('Eficácia comprovada',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+
-  '</div>'+
-  '<div class="card" style="margin-bottom:22px"><div class="card-h"><h2>Funil do ciclo</h2><span class="hint" style="margin:0">Quantos treinamentos chegaram em cada etapa</span></div><div class="pipe">'+
-   passos.map(function(p){return '<a href="#/'+p[3]+'"><div class="step">'+p[0]+'</div><div class="big">'+p[1]+'</div><div class="desc">'+p[2]+'</div></a>'}).join('')+'</div></div>'+
-  '<div class="card"><div class="card-h"><h2>O que precisa de atenção</h2><span class="pill idle">'+tarefas.length+'</span></div>'+
-   (tarefas.length?tarefas.slice(0,8).map(function(t){return '<div class="todo"><span class="dot '+t.tone+'"></span><div class="body"><b>'+esc(t.t)+'</b><div class="t-sub">'+esc(t.d)+'</div></div><button class="btn sm" type="button" data-action="goto" data-go="'+t.go+'" data-id="'+esc(t.id)+'">Abrir</button></div>'}).join('')+(tarefas.length>8?'<div class="todo"><span class="hint">+ '+(tarefas.length-8)+' item(ns) nas outras páginas</span></div>':''):empty('Nada pendente','Todos os treinamentos estão em dia.'))+'</div>';
+   kpi('Eficácia comprovada',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+'</div>';
+}
+VIEWS.inicio=function(){
+  var rs=escopo(), st=stats(rs);
+  if(!isRH()){
+    var aguard=rs.filter(function(r){return !r.validado}).length;
+    return pageHead('Meu painel','Acompanhe cada treinamento da sua gerência da necessidade até a comprovação de eficácia.',btnNovo()+newTabLink('inicio'))+
+     (aguard?'<div class="notice info"><b>'+aguard+'</b> treinamento(s) seu(s) aguardam a validação do RH. Enquanto isso você ainda pode editá-los.</div>':'')+
+     kpisCard(st)+funilCard(st)+atencaoCard(tarefasDe(rs),false);
+  }
+  var pend=rs.filter(function(r){return !r.validado});
+  var cob=gerencias().map(function(g){var l=rs.filter(function(r){return r.gerencia===g&&r.ciclo==='LNT 2027'});return {g:g,n:l.length,prev:sum(l,function(r){return r.qtd}),quadro:quadroDe(g)}});
+  var sem=cob.filter(function(c){return !c.n}).length;
+  var fila='<div class="card"><div class="card-h"><h2>Fila de validação</h2><div class="actions"><span class="pill '+(pend.length?'warn':'idle')+'">'+pend.length+'</span>'+(pend.length>1?'<button class="btn sm primary" type="button" data-action="validar-todas">Validar todas</button>':'')+'</div></div>'+
+   (pend.length?pend.slice(0,8).map(function(r){return '<div class="todo"><span class="dot acc"></span><div class="body"><b>'+esc(r.tema)+'</b><div class="t-sub">'+esc(r.gerencia===TODAS?'Todas as gerências':r.gerencia)+' · '+esc(r.setor===TODOS?'todos os setores':r.setor)+' · '+r.qtd+' pessoa(s) · '+esc(r.mes)+' · '+esc(r.lider)+'</div></div><button class="btn sm" type="button" data-action="ver" data-id="'+esc(r.id)+'">Ver</button><button class="btn sm primary" type="button" data-action="validar" data-id="'+esc(r.id)+'">'+ico('lock')+'Validar</button></div>'}).join('')+(pend.length>8?'<div class="todo"><span class="hint">+ '+(pend.length-8)+' na página Planejamento</span></div>':''):empty('Fila vazia','Todas as LNTs recebidas já foram validadas.'))+'</div>';
+  var cobertura='<div class="card"><div class="card-h"><h2>Cobertura da LNT 2027</h2><span class="pill '+(sem?'warn':'ok')+'">'+(cob.length-sem)+' de '+cob.length+' gerências</span></div>'+
+   cob.map(function(c){return '<div class="todo" style="align-items:center"><div class="body"><b>'+esc(c.g)+'</b><div class="t-sub">'+c.quadro+' colaboradores · '+(c.n?c.n+' treinamento(s), '+c.prev+' vaga(s)':'nenhum treinamento lançado')+'</div></div>'+
+     (c.n?pill('Lançada','ok'):pill('Sem LNT','warn')+'<button class="btn sm" type="button" data-action="cobrar-ger" data-g="'+esc(c.g)+'">'+ico('msg')+'Cobrar</button>')+'</div>'}).join('')+'</div>';
+  return pageHead('Central do RH','Você é o dono deste processo: valide as LNTs, veja quem ainda não lançou e cobre as pendências.',
+    btnNovo()+'<button class="btn" type="button" data-action="csv">'+ico('down')+'Exportar planilha</button>'+newTabLink('inicio'))+
+   kpisCard(st)+'<div class="row2" style="align-items:start;margin-bottom:22px">'+fila+cobertura+'</div>'+funilCard(st)+atencaoCard(tarefasDe(rs),true);
 };
 
 /* ===== PLANEJAMENTO ===== */
 VIEWS.planejamento=function(){
-  var rs=filtrar(S.records);
-  return pageHead('Planejamento (LNT)','Levantamento das necessidades de treinamento por gerência e setor. Clique em uma linha para ver o ciclo completo.',btnNovo()+newTabLink('planejamento'))+
+  var rs=filtrar(escopo());
+  return pageHead(isRH()?'Planejamento (LNT)':'Meus treinamentos',isRH()?'Todas as LNTs de todas as gerências. Clique em uma linha para ver o ciclo completo e validar.':'Os treinamentos que a sua gerência pediu. Clique em uma linha para ver o ciclo completo.',btnNovo()+newTabLink('planejamento'))+
   filtroBar()+'<div class="card"><div class="tablewrap" id="tbl">'+tabelaPlan(rs)+'</div></div>';
 };
 function tabelaPlan(rs){
@@ -453,7 +497,7 @@ function tabelaPlan(rs){
 
 /* ===== EXECUÇÃO ===== */
 VIEWS.execucao=function(){
-  var rs=filtrar(S.records).filter(function(r){return r.validado||isRH()});
+  var rs=filtrar(escopo()).filter(function(r){return r.validado||isRH()});
   var h=pageHead('Execução e presença','Registre quem realmente participou. O número alimenta a adesão do setor e do hospital.',newTabLink('execucao'))+filtroBar();
   var grupos=[
    ['Aguardando execução',rs.filter(function(r){return r.statusExecucao==='Planejado'})],
@@ -461,7 +505,7 @@ VIEWS.execucao=function(){
    ['Realizados',rs.filter(function(r){return r.statusExecucao==='Realizado'})],
    ['Reprogramados para 2027',rs.filter(function(r){return r.statusExecucao==='Reprogramado 2027'})]
   ];
-  if(!S.records.some(function(r){return r.validado})&&!isRH())h+='<div class="notice info">A execução fica disponível depois que o RH valida a LNT.</div>';
+  if(!escopo().some(function(r){return r.validado})&&!isRH())h+='<div class="notice info">A execução fica disponível depois que o RH valida a LNT.</div>';
   grupos.forEach(function(g){
     if(!g[1].length)return;
     h+='<div class="card" style="margin-bottom:18px"><div class="card-h"><h2>'+g[0]+'</h2><span class="pill idle">'+g[1].length+'</span></div><div class="tablewrap"><table><thead><tr><th>Treinamento</th><th>Local</th><th class="num">Efetivos / previstos</th><th>Presença</th><th></th></tr></thead><tbody>'+
@@ -478,11 +522,11 @@ VIEWS.execucao=function(){
 
 /* ===== EFICÁCIA ===== */
 VIEWS.eficacia=function(){
-  var rs=filtrar(S.records);
+  var rs=filtrar(escopo());
   var aAvaliar=rs.filter(function(r){return r.statusExecucao==='Realizado'&&r.eficacia==='Pendente'}).sort(function(a,b){return prazoFinal(a).localeCompare(prazoFinal(b))});
   var avaliados=rs.filter(function(r){return r.eficacia!=='Pendente'});
   var aguard=rs.filter(function(r){return r.statusExecucao!=='Realizado'&&r.statusExecucao!=='Reprogramado 2027'&&r.eficacia==='Pendente'});
-  var st=stats(S.records);
+  var st=stats(escopo());
   var h=pageHead('Avaliação de eficácia','A eficácia só é medida depois da execução: compare o resultado com o indicador combinado na LNT, dentro do prazo.',newTabLink('eficacia'))+
   '<div class="grid4" style="grid-template-columns:repeat(3,1fr)">'+kpi('Eficácia comprovada',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+
   kpi('A avaliar agora',aAvaliar.length,'executados, sem parecer',null)+kpi('Nota média de reação',mediaReacao(),'escala de 0 a 10',null)+'</div>'+filtroBar();
@@ -498,7 +542,7 @@ VIEWS.eficacia=function(){
     return '<tr class="click" data-open="'+esc(r.id)+'" tabindex="0"><td><div class="t-main">'+esc(r.tema)+'</div><div class="t-sub">'+esc(r.setor)+' · '+esc(r.mes)+'</div></td><td>'+esc(r.indicador)+'</td><td class="num">'+pill('Prazo: '+r.prazoEficacia+' dias após a execução','idle')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
   return h;
 };
-function mediaReacao(){var v=S.records.filter(function(r){return r.notaReacao!==''&&isFinite(Number(r.notaReacao))});return v.length?(sum(v,function(r){return r.notaReacao})/v.length).toFixed(1).replace('.',','):'—'}
+function mediaReacao(){var v=escopo().filter(function(r){return r.notaReacao!==''&&isFinite(Number(r.notaReacao))});return v.length?(sum(v,function(r){return r.notaReacao})/v.length).toFixed(1).replace('.',','):'—'}
 function evidLinks(r){
   var o='';var u=safeUrl(r.evidenciaLink);
   if(u)o+='<div><a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Abrir evidência</a></div>';
@@ -705,7 +749,7 @@ function abrirSessao(cb){
 function entrar(f){
   var fd=new FormData(f),role=fd.get('role'),name=String(fd.get('name')||'').trim(),err=$('#sErr');
   if(!name){err.textContent='Informe seu nome.';return}
-  function ok(){S.role=role;S.name=name;S.gerencia=role==='gestor'?String(fd.get('gerencia')||''):'';saveSession();closeModal();render();toast('Olá, '+name.split(' ')[0]+'.');var cb=afterSession;afterSession=null;if(cb)cb()}
+  function ok(){var mudou=S.role!==role;filtro.ger='';S.role=role;S.name=name;S.gerencia=role==='gestor'?String(fd.get('gerencia')||''):'';saveSession();closeModal();if(mudou&&location.hash!=='#/inicio')location.hash='#/inicio';render();toast('Olá, '+name.split(' ')[0]+'.');var cb=afterSession;afterSession=null;if(cb)cb()}
   if(role==='gestor')return ok();
   var pw=String(fd.get('senha')||'');
   if(!S.cfg.rhHash){
@@ -728,6 +772,11 @@ function whats(id){
   var msg='Olá, '+r.lider+'! Tudo bem?\n\nPassando para alinhar o treinamento *'+r.tema+'* ('+(r.setor===TODOS?r.gerencia:r.setor)+' · '+r.mes+'/'+anoCiclo(r)+').\n\n'+(p.length?'*Pendências:*\n'+p.join('\n'):'Todas as etapas deste treinamento estão em dia.')+'\n\nQualquer dúvida, o RH / T&D está à disposição.';
   openModal('<h2>Mensagem de cobrança</h2><p>Copie e envie pelo WhatsApp.</p><textarea id="wtxt" rows="9" readonly>'+esc(msg)+'</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" type="button" data-action="close-modal">Fechar</button><button class="btn primary" type="button" data-action="copy-wtxt">Copiar texto</button></div>');
 }
+function cobrarGer(g){
+  var link=location.href.split('#')[0].split('?')[0]+'?perfil=gestor';
+  var msg='Olá, gestores de *'+g+'*! Tudo bem?\n\nAinda não recebemos a LNT 2027 da gerência. Peço que lancem as necessidades de treinamento do setor pelo sistema, o quanto antes:\n'+link+'\n\nQualquer dúvida, o RH / T&D está à disposição.';
+  openModal('<h2>Cobrar LNT da gerência</h2><p>Copie e envie pelo WhatsApp.</p><textarea id="wtxt" rows="9" readonly>'+esc(msg)+'</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" type="button" data-action="close-modal">Fechar</button><button class="btn primary" type="button" data-action="copy-wtxt">Copiar texto</button></div>');
+}
 function baixar(nome,tipo,conteudo){var a=document.createElement('a'),u=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
 function csv(){
   var h=['Ciclo','Mês','Gerência','Setor','Tema','Público','Previstos','Efetivos','Adesão %','Situação','Data execução','Carga horária','Prioridade','Origem','Líder','Indicador','Prazo eficácia (dias)','Presença conferida','Validado RH','Nota reação','Eficácia','Evidência'];
@@ -743,6 +792,9 @@ document.addEventListener('click',function(ev){
   if(a){var act=a.dataset.action,id=a.dataset.id;
     if(a.tagName==='A')ev.preventDefault();
     switch(act){
+      case 'ver':abrirDetalhe(id);break;
+      case 'validar-todas':if(!isRH())break;var pn=S.records.filter(function(x){return !x.validado});if(pn.length&&confirm('Validar as '+pn.length+' LNTs pendentes? O plano delas ficará travado para os gestores.')){pn.forEach(function(x){x.validado=true});persist();render();toast(pn.length+' LNTs validadas.')}break;
+      case 'cobrar-ger':cobrarGer(a.dataset.g);break;
       case 'goto':pendingOpen=id;location.hash='#/'+a.dataset.go;break;
       case 'close-drawer':closeDrawer();break;
       case 'close-modal':closeModal();break;
