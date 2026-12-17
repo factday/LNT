@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amecor · Treinamento e Eficácia 2026/2027</title>
+<style>
+:root{
+  --bg:#F6F5F1; --surface:#FFFFFF; --ink:#1A1F24; --muted:#667085; --faint:#98A2B3;
+  --line:#E6E3DC; --line-soft:#EFEDE8;
+  --accent:#0E5C6D; --accent-ink:#0A4552; --accent-soft:#E5EFF1;
+  --ok:#2E7D50; --ok-bg:#E7F2EB; --warn:#9A5B07; --warn-bg:#FAEFD9; --bad:#AE3B2B; --bad-bg:#F8E6E2; --idle:#5B6573; --idle-bg:#EEEDE9;
+  --radius:10px; --shadow:0 1px 2px rgba(26,31,36,.05),0 4px 16px rgba(26,31,36,.04);
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+/* sidebar */
+.side{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{padding:4px 10px 18px}
+.brand b{display:block;font-size:15px;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink);font-weight:500}
+.nav a:hover{background:var(--bg);text-decoration:none}
+.nav a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.nav a .count{margin-left:auto;font-size:11px;font-weight:600;background:var(--bg);color:var(--muted);padding:1px 7px;border-radius:99px}
+.nav a.on .count{background:#fff;color:var(--accent-ink)}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);padding:14px 10px 4px}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.who{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}
+.who:hover{background:var(--bg)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.who small{display:block;color:var(--muted);font-size:12px}
+.who strong{display:block;font-size:13px}
+/* main */
+.main{padding:28px 36px 60px;max-width:1280px;width:100%;min-width:0}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-head h1{font-size:24px}
+.page-head p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+/* controls */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:550;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--bg)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,.who:focus-visible,.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.field{margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{padding:16px 18px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card-h h2{font-size:15px}
+.card-b{padding:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{padding:16px 18px}
+.kpi small{color:var(--muted);font-weight:550}
+.kpi .n{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.kpi .s{color:var(--muted);font-size:12px;margin-top:2px}
+.bar{height:5px;background:var(--line-soft);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.idle{background:var(--idle-bg);color:var(--idle)}
+.pill.acc{background:var(--accent-soft);color:var(--accent-ink)}
+/* table */
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:#FBFAF8;white-space:nowrap}
+td{padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:#FBFAF8}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.t-main{font-weight:600}
+.t-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.pipe a{padding:16px 18px;border-right:1px solid var(--line-soft);color:inherit;display:block}
+.pipe a:last-child{border-right:0}
+.pipe a:hover{background:#FBFAF8;text-decoration:none}
+.pipe .step{font-size:12px;color:var(--muted);font-weight:600}
+.pipe .big{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
+.pipe .desc{font-size:12.5px;color:var(--muted)}
+/* todo list */
+.todo{display:flex;gap:12px;align-items:flex-start;padding:13px 18px;border-bottom:1px solid var(--line-soft)}
+.todo:last-child{border-bottom:0}
+.todo .body{flex:1;min-width:0}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none}
+.dot.bad{background:var(--bad)}.dot.warn{background:#D9961B}.dot.acc{background:var(--accent)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,24,28,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);z-index:50;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(0,0,0,.12)}
+.drawer.on{transform:none}
+.drawer-h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.drawer-h h2{font-size:18px}
+.drawer-h p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.drawer-b{padding:22px;overflow-y:auto;flex:1}
+.drawer-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#FBFAF8}
+.sect{margin:22px 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.sect:first-child{margin-top:0}
+.panel{background:var(--bg);border-radius:8px;padding:14px;margin-bottom:14px}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:22px 1fr;gap:12px;padding-bottom:16px;position:relative}
+.tl li:before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child:before{display:none}
+.tl .mk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--faint);z-index:1}
+.tl li.done .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.tl li.now .mk{border-color:var(--accent);color:var(--accent)}
+.tl b{display:block}
+.tl span{color:var(--muted);font-size:13px}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13.5px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+/* bars chart */
+.hbar{display:grid;grid-template-columns:170px 1fr 70px;gap:12px;align-items:center;padding:7px 0}
+.hbar .track{height:10px;background:var(--line-soft);border-radius:9px;position:relative;overflow:hidden}
+.hbar .track i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--accent)}
+.hbar .track i.ghost{background:#C9DCE0}
+.hbar .lbl{font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:130px}
+.months div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;color:var(--muted)}
+.months i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.months b{color:var(--ink);font-size:12px}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:12.5px;margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* toast + modal */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;opacity:0;transition:.25s;z-index:80;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:70;padding:16px}
+.modal.on{display:grid}
+.modal .box{background:var(--surface);border-radius:12px;width:min(440px,100%);padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{font-size:17px;margin-bottom:4px}
+.modal p{color:var(--muted);margin:0 0 16px}
+.err{color:var(--bad);font-size:13px;margin-top:6px}
+.notice{padding:11px 14px;border-radius:8px;background:var(--warn-bg);color:#6E4306;font-size:13px;margin-bottom:16px}
+.notice.info{background:var(--accent-soft);color:var(--accent-ink)}
+.seg{display:inline-flex;background:var(--bg);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:550;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.topbar{display:none}
+@media (max-width:980px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .page-head h1{font-size:21px}.actions{width:100%}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:4px}
+  .brand{padding:0 8px 0 4px}.brand span,.nav-label,.side-foot{display:none}
+  .nav{display:flex;flex-wrap:wrap;gap:2px;flex:1}.nav a{padding:7px 9px}.nav a .count{display:none}
+  .main{padding:20px 16px 60px}
+  .grid4{grid-template-columns:1fr 1fr}.pipe{grid-template-columns:1fr 1fr}.pipe a{border-bottom:1px solid var(--line-soft)}
+  .tools{grid-template-columns:1fr 1fr}.tools>:first-child{grid-column:1/-1}
+  .hbar{grid-template-columns:110px 1fr 56px}.row3,.row2,.orgform{grid-template-columns:1fr!important}.months{gap:3px}
+  .topbar{display:block}
+}
+@media print{.side,.actions,.tools,.drawer,.scrim{display:none!important}.app{display:block}.main{padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Menu principal">
+    <div class="brand"><b>Hospital Amecor</b><span>Treinamento e eficácia · 2026/27</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <button class="who" id="who" type="button" data-action="open-session" aria-label="Alterar perfil de acesso">
+        <span class="avatar" id="avatar">?</span>
+        <span><strong id="whoName">Identificar</strong><small id="whoRole"></small></span>
+      </button>
+    </div>
+  </aside>
+  <main class="main" id="view" tabindex="-1"></main>
+</div>
+
+<div class="scrim" id="scrim" data-action="close-drawer"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   CONFIGURAÇÃO
+   Para sincronizar entre vários computadores via Firebase,
+   preencha FIREBASE_CONFIG (veja o README). Vazio = dados
+   salvos só neste navegador (localStorage).
+   ========================================================= */
+var FIREBASE_CONFIG = null;
+var APP_ID = 'amecor-lnt';
+
+/* ---------- utilidades ---------- */
+var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var TODAS = 'TODAS AS GERÊNCIAS', TODOS = 'TODOS OS SETORES';
+var $ = function(s,r){return (r||document).querySelector(s)};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v){var n=Number(v);return isFinite(n)?n:0}
+function sum(a,f){return a.reduce(function(t,x){return t+num(f(x))},0)}
+function pct(a,b){return b>0?Math.round(a/b*100):0}
+function uid(){return 'lnt-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseISO(s){if(!s)return null;var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(s,n){var d=parseISO(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function diffDays(a,b){return Math.round((parseISO(a)-parseISO(b))/86400000)}
+function br(s){return s?s.split('-').reverse().join('/'):''}
+function safeUrl(u){try{var x=new URL(u);return (x.protocol==='http:'||x.protocol==='https:')?x.href:''}catch(e){return ''}}
+function csvCell(v){var s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+var ICONS={
+ home:'M3 11l9-8 9 8M5 10v10h14V10',plan:'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4',
+ exec:'M4 12l5 5L20 6',eff:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',
+ chart:'M4 20h16M7 20v-9M12 20V5M17 20v-6',org:'M4 21V9l8-5 8 5v12M9 21v-6h6v6',cfg:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+ plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',unlock:'M6 11h12v9H6zM8 11V8a4 4 0 017.5-2',
+ edit:'M4 20h4L19 9l-4-4L4 16z',trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',search:'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
+ down:'M12 4v11M7 11l5 5 5-5M5 20h14',link:'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+ msg:'M4 5h16v11H9l-5 4z',up:'M12 20V9M7 13l5-5 5 5M5 4h14',tab:'M14 4h6v6M20 4l-9 9M10 6H5v13h13v-5'
+};
+function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>'}
+
+/* ---------- dados iniciais ---------- */
+var ORG0 = [
+ ['Assistencial','CENTRO CIRÚRGICO',20],['Assistencial','CME - CENTRAL DE MATERIAL ESTERILIZADO',5],['Assistencial','GERÊNCIA DE ENFERMAGEM',8],
+ ['Assistencial','POSTO DE INTERNAÇÃO 1ª ENFERMARIA',15],['Assistencial','POSTO DE INTERNAÇÃO 3ª ENFERMARIA',12],['Assistencial','PRONTO ATENDIMENTO',9],
+ ['Assistencial','SND - SERVIÇO DE NUTRIÇÃO E DIETÉTICA',1],['Assistencial','UTI CORONARIANA - UCO',15],['Assistencial','UTI GERAL',29],
+ ['Atendimento','CALL CENTER',15],['Atendimento','ELETROCARDIOGRAMA',3],['Atendimento','PORTARIA/SEGURANÇA',6],
+ ['Atendimento','RECEPÇÃO - CONSULTÓRIO DE CARDIOLOGIA',4],['Atendimento','RECEPÇÃO - CONSULTÓRIO DE ESPECIALIDADES',4],['Atendimento','RECEPÇÃO - PRONTO ATENDIMENTO',10],
+ ['Diretoria','ADMINISTRAÇÃO',1],['Diretoria','CCIH',2],['Diretoria','OUVIDORIA',2],['Financeiro','FINANCEIRO',4],
+ ['Gestão de Pessoas','GESTÃO DE PESSOAS',6],['Gestão de Pessoas','SEGURANÇA DO TRABALHO',2],['Qualidade','QUALIDADE',4],
+ ['Relacionamento','FATURAMENTO DE CONTAS',14],['Relacionamento','GERÊNCIA DE RELACIONAMENTO',2],['Relacionamento','GESTÃO DE CONTAS CONVÊNIOS',12],
+ ['Suprimentos/Farmacia/Operações','ALMOXARIFADO CENTRAL',4],['Suprimentos/Farmacia/Operações','CAF - CENTRAL DE ABASTECIMENTO FARMACÊUTICO',5],
+ ['Suprimentos/Farmacia/Operações','COMPRAS',2],['Suprimentos/Farmacia/Operações','ENGENHARIA CLÍNICA',1],['Suprimentos/Farmacia/Operações','FARMÁCIA CENTRAL',9],
+ ['Suprimentos/Farmacia/Operações','FARMÁCIA CENTRO CIRÚRGICO',5],['Suprimentos/Farmacia/Operações','FARMÁCIA SATÉLITE UTI',6],['Suprimentos/Farmacia/Operações','HIGIENE E LIMPEZA',27],
+ ['Suprimentos/Farmacia/Operações','HOTELARIA',1],['Suprimentos/Farmacia/Operações','MANUTENÇÃO PREDIAL',5],['Suprimentos/Farmacia/Operações','ROUPARIA',4],['TI','NTI',5]
+].map(function(r){return {gerencia:r[0],setor:r[1],ativos:r[2]}});
+
+function blank(o){return Object.assign({
+ id:uid(),ciclo:'LNT 2027',mes:'Janeiro',criticidade:'Média',gerencia:'',setor:'',qtd:0,baseQtd:0,publico:'',tema:'',cargaHoraria:4,
+ origem:'Indicador / Meta Assistencial',lider:'',indicador:'',prazoEficacia:60,validado:false,
+ statusExecucao:'Planejado',dataExecucao:'',qtdEfetiva:0,presenca:false,obsExecucao:'',
+ notaReacao:'',eficacia:'Pendente',evidenciaTexto:'',evidenciaLink:'',anexoNome:'',anexoData:'',criadoPor:'',criadoEm:todayISO()
+},o)}
+function seed(){return [
+ blank({id:'lnt-1',ciclo:'LNT 2027',mes:'Fevereiro',criticidade:'Alta',gerencia:'Assistencial',setor:'UTI GERAL',qtd:29,baseQtd:29,
+  publico:'Enfermeiros e Técnicos de Enfermagem',tema:'Protocolo de Sepse e Deterioração Clínica',cargaHoraria:4,origem:'Requisito ONA / Auditoria / Norma',
+  lider:'Coord. Enfermagem UTI',indicador:'100% de adesão ao pacote de 1ª hora na auditoria clínica',prazoEficacia:60,validado:true}),
+ blank({id:'lnt-2',ciclo:'Fechamento 2026',mes:'Dezembro',criticidade:'Alta',gerencia:'Atendimento',setor:'RECEPÇÃO - PRONTO ATENDIMENTO',qtd:10,baseQtd:10,
+  publico:'Recepcionistas e Atendentes PA',tema:'Acolhimento Humanizado e Classificação de Risco',cargaHoraria:3,origem:'Indicador / Meta Assistencial',
+  lider:'Sup. Atendimento PA',indicador:'Reduzir reclamações de tempo de espera na Ouvidoria em 30%',prazoEficacia:30,validado:true,
+  statusExecucao:'Realizado',dataExecucao:'2026-12-05',qtdEfetiva:9,presenca:true,obsExecucao:'1 colaborador em férias fará turma complementar',
+  notaReacao:'9.6',eficacia:'Eficaz',evidenciaTexto:'Indicador da Ouvidoria reduziu 38% nas queixas de recepção em 30 dias.'})
+]}
+
+/* ---------- armazenamento (local por padrão) ---------- */
+var K={rec:'lnt.records.v2',org:'lnt.org.v2',cfg:'lnt.cfg.v2',ses:'lnt.session.v2'};
+function load(k,def){try{var v=JSON.parse(localStorage.getItem(k));return v==null?def:v}catch(e){return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Sem espaço no navegador. Exporte um backup e remova anexos.');return false}}
+var S={
+ records:load(K.rec,null)||seed(), org:load(K.org,null)||ORG0.slice(),
+ cfg:load(K.cfg,{rhHash:''}),
+ role:'gestor', name:'', gerencia:''
+};
+(function(){var s=null;try{s=JSON.parse(sessionStorage.getItem(K.ses))}catch(e){} if(s){S.role=s.role||'gestor';S.name=s.name||'';S.gerencia=s.gerencia||''}
+ if(new URLSearchParams(location.search).get('perfil')==='gestor'&&S.role==='rh'){S.role='gestor'}})();
+var cloud=null; // adaptador Firebase, se configurado
+function persist(){save(K.rec,S.records);save(K.org,S.org);save(K.cfg,S.cfg);if(cloud)cloud.push()}
+function saveSession(){try{sessionStorage.setItem(K.ses,JSON.stringify({role:S.role,name:S.name,gerencia:S.gerencia}))}catch(e){}}
+if(!load(K.rec,null)){persist()}
+
+/* ---------- regras de negócio ---------- */
+var isRH=function(){return S.role==='rh'};
+function gerencias(){var s={};S.org.forEach(function(u){s[u.gerencia]=1});return Object.keys(s).sort(function(a,b){return a.localeCompare(b,'pt-BR')})}
+function quadroTotal(){return sum(S.org,function(u){return u.ativos})}
+function quadroDe(g,s){
+  if(g===TODAS)return quadroTotal();
+  if(!s||s===TODOS)return sum(S.org.filter(function(u){return u.gerencia===g}),function(u){return u.ativos});
+  var f=S.org.filter(function(u){return u.gerencia===g&&u.setor===s})[0];return f?f.ativos:0
+}
+function prazoFinal(r){return r.statusExecucao==='Realizado'&&r.dataExecucao?addDays(r.dataExecucao,num(r.prazoEficacia)):''}
+/* A etapa em que o treinamento está agora */
+function etapa(r){
+  if(!r.validado)return {k:'validar',t:'Aguardando validação do RH',tone:'warn'};
+  if(r.statusExecucao==='Reprogramado 2027')return {k:'repro',t:'Reprogramado para 2027',tone:'idle'};
+  if(r.statusExecucao==='Planejado')return {k:'executar',t:'Validado · aguardando execução',tone:'acc'};
+  if(r.statusExecucao==='Em Andamento')return {k:'andamento',t:'Em execução',tone:'acc'};
+  if(r.eficacia==='Pendente')return {k:'avaliar',t:'Executado · eficácia pendente',tone:'warn'};
+  return {k:'fim',t:'Ciclo concluído',tone:'ok'};
+}
+function mesIdx(r){return MESES.indexOf(r.mes)}
+function anoCiclo(r){return r.ciclo==='LNT 2027'?2027:2026}
+function fimDoMes(r){var d=new Date(anoCiclo(r),mesIdx(r)+1,0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function execAtrasada(r){return r.validado&&r.statusExecucao==='Planejado'&&fimDoMes(r)<todayISO()}
+function eficaciaPrazoInfo(r){
+  var p=prazoFinal(r);if(!p||r.eficacia!=='Pendente')return null;
+  var d=diffDays(p,todayISO());
+  return {data:p,dias:d,atrasada:d<0,proxima:d>=0&&d<=15};
+}
+function stats(rs){
+  var exec=rs.filter(function(r){return r.statusExecucao==='Realizado'||r.statusExecucao==='Em Andamento'});
+  var prevExec=sum(exec,function(r){return r.qtd}), efet=sum(exec,function(r){return r.qtdEfetiva});
+  var aval=rs.filter(function(r){return r.eficacia!=='Pendente'}), ef=rs.filter(function(r){return r.eficacia==='Eficaz'});
+  return {
+    total:rs.length, horasPlan:sum(rs,function(r){return r.qtd*r.cargaHoraria}), horasReal:sum(rs,function(r){return r.qtdEfetiva*r.cargaHoraria}),
+    validados:rs.filter(function(r){return r.validado}).length,
+    executados:rs.filter(function(r){return r.statusExecucao==='Realizado'}).length,
+    prevExec:prevExec,efet:efet,adesao:pct(efet,prevExec),
+    avaliados:aval.length,eficazes:ef.length,eficaciaPct:pct(ef.length,aval.length),
+    prevTotal:sum(rs,function(r){return r.qtd})
+  };
+}
+function visiveis(){ // gestor identificado enxerga a própria gerência + institucionais
+  return S.records;
+}
+function podeEditarPlano(r){return isRH()||!r.validado}
+function podeNaGerencia(r){return isRH()||!S.gerencia||r.gerencia===S.gerencia||r.gerencia===TODAS}
+
+/* ---------- componentes de UI ---------- */
+function pill(t,tone){return '<span class="pill '+tone+'">'+esc(t)+'</span>'}
+function critPill(c){return pill(c,c==='Alta'?'bad':c==='Média'?'warn':'idle')}
+function execPill(s){return pill(s==='Planejado'?'Não realizado':s==='Reprogramado 2027'?'Reprogramado 2027':s,s==='Realizado'?'ok':s==='Em Andamento'?'acc':s==='Reprogramado 2027'?'warn':'idle')}
+function efPill(s){return pill(s,s==='Eficaz'?'ok':s==='Parcialmente Eficaz'?'warn':s==='Ineficaz'?'bad':'idle')}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},3200)}
+function empty(t,s){return '<div class="empty"><b>'+esc(t)+'</b>'+esc(s||'')+'</div>'}
+
+var drawerOpener=null;
+function openDrawer(title,sub,body,foot){
+  drawerOpener=document.activeElement;
+  $('#drawer').innerHTML='<div class="drawer-h"><div><h2 id="drawerTitle">'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><button class="btn ghost sm" type="button" data-action="close-drawer" aria-label="Fechar">'+ico('x')+'</button></div>'+
+   '<div class="drawer-b">'+body+'</div>'+(foot?'<div class="drawer-f">'+foot+'</div>':'');
+  $('#drawer').classList.add('on');$('#scrim').classList.add('on');
+  var f=$('#drawer input:not([type=hidden]),#drawer select,#drawer textarea');if(f)setTimeout(function(){f.focus()},120);
+}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');if(drawerOpener&&drawerOpener.focus)try{drawerOpener.focus()}catch(e){}}
+function openModal(html){$('#modalBox').innerHTML=html;$('#modal').classList.add('on');var f=$('#modalBox input,#modalBox select');if(f)setTimeout(function(){f.focus()},50)}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ---------- roteamento por endereço (#/pagina) ---------- */
+var PAGES=[
+ {id:'inicio',t:'Início',i:'home'},{id:'planejamento',t:'Planejamento',i:'plan',c:function(){return S.records.length}},
+ {id:'execucao',t:'Execução',i:'exec'},{id:'eficacia',t:'Eficácia',i:'eff'},
+ {id:'painel',t:'Painel',i:'chart'},{id:'estrutura',t:'Estrutura',i:'org'},{id:'configuracoes',t:'Configurações',i:'cfg'}
+];
+var filtro={q:'',ger:'',mes:'',ciclo:''};
+function rota(){var h=(location.hash||'#/inicio').replace('#/','').split('?')[0];return PAGES.some(function(p){return p.id===h})?h:'inicio'}
+function renderNav(){
+  var r=rota();
+  $('#nav').innerHTML=PAGES.map(function(p){
+    return '<a href="#/'+p.id+'" class="'+(p.id===r?'on':'')+'"'+(p.id===r?' aria-current="page"':'')+'>'+ico(p.i)+p.t+(p.c?'<span class="count">'+p.c()+'</span>':'')+'</a>'
+  }).join('');
+  $('#whoName').textContent=S.name||'Identificar-se';
+  $('#whoRole').textContent=(isRH()?'RH · acesso completo':'Gestor'+(S.gerencia?' · '+S.gerencia:''));
+  $('#avatar').textContent=(S.name||'?').trim().charAt(0).toUpperCase()||'?';
+}
+function render(){
+  renderNav();var r=rota();
+  document.title=PAGES.filter(function(p){return p.id===r})[0].t+' · Amecor Treinamento e Eficácia';
+  $('#view').innerHTML=VIEWS[r]();
+  if(VIEWS_AFTER[r])VIEWS_AFTER[r]();
+}
+function pageHead(t,sub,acts){return '<div class="page-head"><div><h1>'+esc(t)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><div class="actions">'+(acts||'')+'</div></div>'}
+function kpi(l,n,s,p){return '<div class="card kpi"><small>'+esc(l)+'</small><div class="n">'+n+'</div><div class="s">'+s+'</div>'+(p==null?'':'<div class="bar"><i style="width:'+Math.min(100,p)+'%"></i></div>')+'</div>'}
+function btnNovo(){return '<button class="btn primary" type="button" data-action="novo">'+ico('plus')+'Nova LNT</button>'}
+function newTabLink(id){return '<a class="btn" href="#/'+id+'" target="_blank" rel="noopener" title="Abrir esta página em uma nova aba">'+ico('tab')+'Nova aba</a>'}
+
+function filtrar(rs){
+  return rs.filter(function(r){
+    if(filtro.ciclo&&r.ciclo!==filtro.ciclo)return false;
+    if(filtro.ger&&r.gerencia!==filtro.ger)return false;
+    if(filtro.mes&&r.mes!==filtro.mes)return false;
+    if(filtro.q){var h=(r.tema+' '+r.setor+' '+r.gerencia+' '+r.publico+' '+r.lider).toLowerCase();if(h.indexOf(filtro.q.toLowerCase())<0)return false}
+    return true;
+  });
+}
+function filtroBar(){
+  return '<div class="tools"><div><label class="sr" for="fq">Pesquisar</label><input id="fq" type="search" placeholder="Pesquisar tema, setor, público ou líder" value="'+esc(filtro.q)+'" data-filter="q"></div>'+
+  '<div><label class="sr" for="fc">Ciclo</label><select id="fc" data-filter="ciclo"><option value="">Todos os ciclos</option><option'+(filtro.ciclo==='LNT 2027'?' selected':'')+'>LNT 2027</option><option'+(filtro.ciclo==='Fechamento 2026'?' selected':'')+'>Fechamento 2026</option></select></div>'+
+  '<div><label class="sr" for="fg">Gerência</label><select id="fg" data-filter="ger"><option value="">Todas as gerências</option>'+gerencias().concat([TODAS]).map(function(g){return '<option'+(filtro.ger===g?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select></div>'+
+  '<div><label class="sr" for="fm">Mês</label><select id="fm" data-filter="mes"><option value="">Todos os meses</option>'+MESES.map(function(m){return '<option'+(filtro.mes===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div></div>';
+}
+
+var VIEWS={}, VIEWS_AFTER={};
+
+/* ===== INÍCIO ===== */
+VIEWS.inicio=function(){
+  var rs=S.records, st=stats(rs);
+  var porEtapa={validar:0,executar:0,avaliar:0};rs.forEach(function(r){var e=etapa(r).k;if(porEtapa[e]!=null)porEtapa[e]++});
+  var tarefas=[];
+  rs.forEach(function(r){
+    if(!r.validado&&isRH())tarefas.push({tone:'acc',t:'Validar LNT',d:r.tema+' · '+r.setor,go:'planejamento',id:r.id,w:3});
+    if(execAtrasada(r))tarefas.push({tone:'bad',t:'Execução em atraso',d:r.tema+' · previsto para '+r.mes,go:'execucao',id:r.id,w:1});
+    var ef=eficaciaPrazoInfo(r);
+    if(ef&&ef.atrasada)tarefas.push({tone:'bad',t:'Avaliação de eficácia vencida',d:r.tema+' · venceu em '+br(ef.data),go:'eficacia',id:r.id,w:0});
+    else if(ef&&ef.proxima)tarefas.push({tone:'warn',t:'Avaliar eficácia em '+ef.dias+' dia(s)',d:r.tema+' · prazo '+br(ef.data),go:'eficacia',id:r.id,w:2});
+    if(r.statusExecucao==='Realizado'&&!r.presenca)tarefas.push({tone:'warn',t:'Lista de presença não conferida',d:r.tema+' · '+r.setor,go:'execucao',id:r.id,w:4});
+  });
+  tarefas.sort(function(a,b){return a.w-b.w});
+  var passos=[
+   ['1 · Planejar',st.total,'treinamentos na LNT','planejamento'],
+   ['2 · Validar',st.validados,'validados pelo RH','planejamento'],
+   ['3 · Executar',st.executados,'realizados, com '+st.efet+' participante(s)','execucao'],
+   ['4 · Avaliar',st.avaliados,'com parecer de eficácia','eficacia'],
+   ['5 · Comprovar',st.eficazes,'eficazes com evidência','eficacia']
+  ];
+  return pageHead('Visão geral','Acompanhe cada treinamento da necessidade até a comprovação de eficácia.',btnNovo()+newTabLink('inicio'))+
+  '<div class="grid4">'+
+   kpi('Treinamentos mapeados',st.total,st.horasPlan+' h-pessoa planejadas',null)+
+   kpi('Adesão nas turmas realizadas',st.adesao+'%',st.efet+' de '+st.prevExec+' previstos',st.adesao)+
+   kpi('Validados pelo RH',pct(st.validados,st.total)+'%',st.validados+' de '+st.total,pct(st.validados,st.total))+
+   kpi('Eficácia comprovada',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+
+  '</div>'+
+  '<div class="card" style="margin-bottom:22px"><div class="card-h"><h2>Funil do ciclo</h2><span class="hint" style="margin:0">Quantos treinamentos chegaram em cada etapa</span></div><div class="pipe">'+
+   passos.map(function(p){return '<a href="#/'+p[3]+'"><div class="step">'+p[0]+'</div><div class="big">'+p[1]+'</div><div class="desc">'+p[2]+'</div></a>'}).join('')+'</div></div>'+
+  '<div class="card"><div class="card-h"><h2>O que precisa de atenção</h2><span class="pill idle">'+tarefas.length+'</span></div>'+
+   (tarefas.length?tarefas.slice(0,8).map(function(t){return '<div class="todo"><span class="dot '+t.tone+'"></span><div class="body"><b>'+esc(t.t)+'</b><div class="t-sub">'+esc(t.d)+'</div></div><button class="btn sm" type="button" data-action="goto" data-go="'+t.go+'" data-id="'+esc(t.id)+'">Abrir</button></div>'}).join('')+(tarefas.length>8?'<div class="todo"><span class="hint">+ '+(tarefas.length-8)+' item(ns) nas outras páginas</span></div>':''):empty('Nada pendente','Todos os treinamentos estão em dia.'))+'</div>';
+};
+
+/* ===== PLANEJAMENTO ===== */
+VIEWS.planejamento=function(){
+  var rs=filtrar(S.records);
+  return pageHead('Planejamento (LNT)','Levantamento das necessidades de treinamento por gerência e setor. Clique em uma linha para ver o ciclo completo.',btnNovo()+newTabLink('planejamento'))+
+  filtroBar()+'<div class="card"><div class="tablewrap" id="tbl">'+tabelaPlan(rs)+'</div></div>';
+};
+function tabelaPlan(rs){
+  if(!rs.length)return empty('Nenhum treinamento encontrado','Ajuste os filtros ou crie uma nova LNT.');
+  return '<table><thead><tr><th>Treinamento</th><th>Local</th><th>Quando</th><th class="num">Previstos</th><th>Situação</th><th></th></tr></thead><tbody>'+
+  rs.map(function(r){var e=etapa(r);
+   return '<tr class="click" data-open="'+esc(r.id)+'" tabindex="0"><td><div class="t-main">'+esc(r.tema)+'</div><div class="t-sub">'+esc(r.origem)+' · '+r.cargaHoraria+' h</div></td>'+
+   '<td><div class="t-main">'+esc(r.setor===TODOS?'Todos os setores':r.setor)+'</div><div class="t-sub">'+esc(r.gerencia)+' · '+esc(r.lider)+'</div></td>'+
+   '<td>'+esc(r.mes)+'<div class="t-sub">'+esc(r.ciclo)+'</div></td><td class="num">'+r.qtd+'</td>'+
+   '<td>'+pill(e.t,e.tone)+'<div style="margin-top:5px">'+critPill(r.criticidade)+'</div></td>'+
+   '<td class="num" style="white-space:nowrap">'+(isRH()?'<button class="btn sm" type="button" data-action="validar" data-id="'+esc(r.id)+'">'+ico(r.validado?'unlock':'lock')+(r.validado?'Reabrir':'Validar')+'</button>':'')+'</td></tr>'}).join('')+'</tbody></table>';
+}
+
+/* ===== EXECUÇÃO ===== */
+VIEWS.execucao=function(){
+  var rs=filtrar(S.records).filter(function(r){return r.validado||isRH()});
+  var h=pageHead('Execução e presença','Registre quem realmente participou. O número alimenta a adesão do setor e do hospital.',newTabLink('execucao'))+filtroBar();
+  var grupos=[
+   ['Aguardando execução',rs.filter(function(r){return r.statusExecucao==='Planejado'})],
+   ['Em andamento',rs.filter(function(r){return r.statusExecucao==='Em Andamento'})],
+   ['Realizados',rs.filter(function(r){return r.statusExecucao==='Realizado'})],
+   ['Reprogramados para 2027',rs.filter(function(r){return r.statusExecucao==='Reprogramado 2027'})]
+  ];
+  if(!S.records.some(function(r){return r.validado})&&!isRH())h+='<div class="notice info">A execução fica disponível depois que o RH valida a LNT.</div>';
+  grupos.forEach(function(g){
+    if(!g[1].length)return;
+    h+='<div class="card" style="margin-bottom:18px"><div class="card-h"><h2>'+g[0]+'</h2><span class="pill idle">'+g[1].length+'</span></div><div class="tablewrap"><table><thead><tr><th>Treinamento</th><th>Local</th><th class="num">Efetivos / previstos</th><th>Presença</th><th></th></tr></thead><tbody>'+
+    g[1].map(function(r){var atras=execAtrasada(r);
+     return '<tr><td><div class="t-main">'+esc(r.tema)+'</div><div class="t-sub">'+esc(r.mes)+'/'+anoCiclo(r)+(r.dataExecucao?' · realizado em '+br(r.dataExecucao):'')+(atras?' · '+'<span style="color:var(--bad);font-weight:600">em atraso</span>':'')+'</div></td>'+
+     '<td><div class="t-main">'+esc(r.setor===TODOS?'Todos os setores':r.setor)+'</div><div class="t-sub">'+esc(r.gerencia)+'</div></td>'+
+     '<td class="num"><b>'+r.qtdEfetiva+'</b> / '+r.qtd+'<div class="t-sub">'+(r.statusExecucao==='Planejado'?'—':pct(r.qtdEfetiva,r.qtd)+'% de adesão')+'</div></td>'+
+     '<td>'+(r.statusExecucao==='Realizado'?pill(r.presenca?'Lista conferida':'Lista pendente',r.presenca?'ok':'warn'):'<span class="t-sub">—</span>')+'</td>'+
+     '<td class="num"><button class="btn sm'+(r.statusExecucao==='Planejado'?' primary':'')+'" type="button" data-action="executar" data-id="'+esc(r.id)+'">'+(r.statusExecucao==='Planejado'?'Registrar execução':'Editar')+'</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+  });
+  if(!rs.length)h+='<div class="card">'+empty('Nenhum treinamento para registrar','Treinamentos validados pelo RH aparecem aqui.')+'</div>';
+  return h;
+};
+
+/* ===== EFICÁCIA ===== */
+VIEWS.eficacia=function(){
+  var rs=filtrar(S.records);
+  var aAvaliar=rs.filter(function(r){return r.statusExecucao==='Realizado'&&r.eficacia==='Pendente'}).sort(function(a,b){return prazoFinal(a).localeCompare(prazoFinal(b))});
+  var avaliados=rs.filter(function(r){return r.eficacia!=='Pendente'});
+  var aguard=rs.filter(function(r){return r.statusExecucao!=='Realizado'&&r.statusExecucao!=='Reprogramado 2027'&&r.eficacia==='Pendente'});
+  var st=stats(S.records);
+  var h=pageHead('Avaliação de eficácia','A eficácia só é medida depois da execução: compare o resultado com o indicador combinado na LNT, dentro do prazo.',newTabLink('eficacia'))+
+  '<div class="grid4" style="grid-template-columns:repeat(3,1fr)">'+kpi('Eficácia comprovada',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+
+  kpi('A avaliar agora',aAvaliar.length,'executados, sem parecer',null)+kpi('Nota média de reação',mediaReacao(),'escala de 0 a 10',null)+'</div>'+filtroBar();
+  h+='<div class="card" style="margin-bottom:18px"><div class="card-h"><h2>A avaliar</h2><span class="pill idle">'+aAvaliar.length+'</span></div>'+
+   (aAvaliar.length?'<div class="tablewrap"><table><thead><tr><th>Treinamento</th><th>Indicador combinado</th><th>Prazo</th><th></th></tr></thead><tbody>'+aAvaliar.map(function(r){var p=eficaciaPrazoInfo(r);
+    return '<tr><td><div class="t-main">'+esc(r.tema)+'</div><div class="t-sub">'+esc(r.setor===TODOS?'Todos os setores':r.setor)+' · '+esc(r.gerencia)+'</div></td><td>'+esc(r.indicador)+'</td>'+
+    '<td>'+(p?pill(p.atrasada?'Venceu em '+br(p.data):p.dias===0?'Vence hoje':'Até '+br(p.data),p.atrasada?'bad':p.proxima?'warn':'idle'):'')+'</td>'+
+    '<td class="num"><button class="btn sm primary" type="button" data-action="avaliar" data-id="'+esc(r.id)+'">Avaliar</button></td></tr>'}).join('')+'</tbody></table></div>':empty('Nada a avaliar agora','Quando uma turma for registrada como realizada, ela aparece aqui.'))+'</div>';
+  if(avaliados.length)h+='<div class="card" style="margin-bottom:18px"><div class="card-h"><h2>Avaliados</h2><span class="pill idle">'+avaliados.length+'</span></div><div class="tablewrap"><table><thead><tr><th>Treinamento</th><th>Parecer</th><th>Reação</th><th>Evidência</th><th></th></tr></thead><tbody>'+avaliados.map(function(r){
+    return '<tr><td><div class="t-main">'+esc(r.tema)+'</div><div class="t-sub">'+esc(r.setor===TODOS?'Todos os setores':r.setor)+'</div></td><td>'+efPill(r.eficacia)+'</td><td>'+(r.notaReacao!==''?esc(r.notaReacao):'—')+'</td>'+
+    '<td>'+esc(r.evidenciaTexto||'')+evidLinks(r)+'</td><td class="num"><button class="btn sm" type="button" data-action="avaliar" data-id="'+esc(r.id)+'">Editar</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+  if(aguard.length)h+='<div class="card"><div class="card-h"><h2>Aguardando execução</h2><span class="pill idle">'+aguard.length+'</span></div><div class="tablewrap"><table><tbody>'+aguard.map(function(r){
+    return '<tr class="click" data-open="'+esc(r.id)+'" tabindex="0"><td><div class="t-main">'+esc(r.tema)+'</div><div class="t-sub">'+esc(r.setor)+' · '+esc(r.mes)+'</div></td><td>'+esc(r.indicador)+'</td><td class="num">'+pill('Prazo: '+r.prazoEficacia+' dias após a execução','idle')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  return h;
+};
+function mediaReacao(){var v=S.records.filter(function(r){return r.notaReacao!==''&&isFinite(Number(r.notaReacao))});return v.length?(sum(v,function(r){return r.notaReacao})/v.length).toFixed(1).replace('.',','):'—'}
+function evidLinks(r){
+  var o='';var u=safeUrl(r.evidenciaLink);
+  if(u)o+='<div><a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Abrir evidência</a></div>';
+  if(r.anexoNome&&/^data:/.test(r.anexoData))o+='<div><a href="'+esc(r.anexoData)+'" download="'+esc(r.anexoNome)+'">'+esc(r.anexoNome)+'</a></div>';
+  return o;
+}
+
+/* ===== PAINEL ===== */
+VIEWS.painel=function(){
+  var linhas=gerencias().concat([TODAS]).map(function(g){
+    var rs=S.records.filter(function(r){return r.gerencia===g}),s=stats(rs);
+    return {g:g,quadro:g===TODAS?quadroTotal():quadroDe(g),rs:rs,s:s};
+  }).filter(function(l){return l.g!==TODAS||l.rs.length});
+  var mes=MESES.map(function(m,i){return S.records.filter(function(r){return r.mes===m}).length});
+  var max=Math.max.apply(null,mes.concat([1]));
+  var st=stats(S.records);
+  var crit={Alta:0,'Média':0,Baixa:0};S.records.forEach(function(r){crit[r.criticidade]=(crit[r.criticidade]||0)+1});
+  return pageHead('Painel gerencial','Consolidado por gerência. Treinamentos de “todas as gerências” aparecem em linha própria, sem duplicar nas demais.',
+   '<button class="btn" type="button" data-action="print">Imprimir</button><button class="btn" type="button" data-action="csv">'+ico('down')+'Exportar planilha</button>'+newTabLink('painel'))+
+  '<div class="grid4">'+kpi('Horas-pessoa planejadas',st.horasPlan,'previstos × carga horária',null)+kpi('Horas-pessoa realizadas',st.horasReal,'efetivos × carga horária',pct(st.horasReal,st.horasPlan))+
+   kpi('Adesão',st.adesao+'%','só turmas já realizadas ou em andamento',st.adesao)+kpi('Eficácia',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+'</div>'+
+  '<div class="card" style="margin-bottom:22px"><div class="card-h"><h2>Adesão por gerência</h2></div><div class="card-b">'+
+   linhas.map(function(l){return '<div class="hbar"><span class="lbl" title="'+esc(l.g)+'">'+esc(l.g)+'</span><div class="track"><i style="width:'+Math.min(100,l.s.adesao)+'%"></i></div><span class="val">'+(l.s.prevExec?l.s.adesao+'%':'—')+'</span></div>'}).join('')+
+   '<div class="legend"><span>Barra = efetivos ÷ previstos nas turmas executadas. “—” indica que ainda não houve turma.</span></div></div></div>'+
+  '<div class="row2" style="margin-bottom:22px"><div class="card"><div class="card-h"><h2>Treinamentos por mês</h2></div><div class="card-b"><div class="months">'+
+   mes.map(function(n,i){return '<div><b>'+(n||'')+'</b><i style="height:'+Math.round(n/max*90)+'%"></i>'+MESES[i].slice(0,3)+'</div>'}).join('')+'</div></div></div>'+
+   '<div class="card"><div class="card-h"><h2>Por prioridade</h2></div><div class="card-b">'+['Alta','Média','Baixa'].map(function(c){return '<div class="hbar" style="grid-template-columns:90px 1fr 40px"><span class="lbl">'+c+'</span><div class="track"><i style="width:'+pct(crit[c]||0,S.records.length)+'%;background:'+(c==='Alta'?'var(--bad)':c==='Média'?'#D9961B':'#A7AEB8')+'"></i></div><span class="val">'+(crit[c]||0)+'</span></div>'}).join('')+'</div></div></div>'+
+  '<div class="card"><div class="card-h"><h2>Quadro por gerência</h2></div><div class="tablewrap"><table><thead><tr><th>Gerência</th><th class="num">Quadro ativo</th><th class="num">Cursos</th><th class="num">Previstos</th><th class="num">Efetivos</th><th class="num">Adesão</th><th class="num">Validados</th><th class="num">Eficazes</th></tr></thead><tbody>'+
+   linhas.map(function(l){return '<tr><td class="t-main">'+esc(l.g)+'</td><td class="num">'+l.quadro+'</td><td class="num">'+l.s.total+'</td><td class="num">'+l.s.prevTotal+'</td><td class="num">'+l.s.efet+'</td><td class="num">'+(l.s.prevExec?l.s.adesao+'%':'—')+'</td><td class="num">'+l.s.validados+'</td><td class="num">'+l.s.eficazes+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+};
+
+/* ===== ESTRUTURA ===== */
+VIEWS.estrutura=function(){
+  var gs=gerencias();
+  return pageHead('Gerências e setores','Quadro oficial de colaboradores. Ao escolher um setor na LNT, o número de participantes é preenchido a partir daqui.',newTabLink('estrutura'))+
+  '<div class="notice info"><b>'+quadroTotal()+'</b> colaboradores ativos em <b>'+S.org.length+'</b> setores e <b>'+gs.length+'</b> gerências.</div>'+
+  (isRH()?'<form class="card" data-form="org" style="margin-bottom:18px"><div class="card-b"><div class="orgform" style="display:grid;grid-template-columns:1fr 2fr 120px auto;gap:10px;align-items:end">'+
+   '<div><label for="og">Gerência</label><input id="og" name="gerencia" list="dg" required placeholder="Ex.: Assistencial"><datalist id="dg">'+gs.map(function(g){return '<option value="'+esc(g)+'">'}).join('')+'</datalist></div>'+
+   '<div><label for="os">Setor</label><input id="os" name="setor" required placeholder="Ex.: UTI NEONATAL"></div>'+
+   '<div><label for="oa">Ativos</label><input id="oa" name="ativos" type="number" min="0" required></div>'+
+   '<button class="btn primary" type="submit">Incluir ou atualizar</button></div></div></form>':'')+
+  '<div class="card"><div class="tablewrap"><table><thead><tr><th>Gerência</th><th>Setor</th><th class="num">Ativos</th>'+(isRH()?'<th></th>':'')+'</tr></thead><tbody>'+
+   S.org.map(function(u,i){return '<tr><td>'+esc(u.gerencia)+'</td><td class="t-main">'+esc(u.setor)+'</td><td class="num">'+u.ativos+'</td>'+(isRH()?'<td class="num"><button class="btn sm danger" type="button" data-action="rm-org" data-i="'+i+'">'+ico('trash')+'Remover</button></td>':'')+'</tr>'}).join('')+'</tbody></table></div></div>';
+};
+
+/* ===== CONFIGURAÇÕES ===== */
+VIEWS.configuracoes=function(){
+  var link=location.href.split('#')[0].split('?')[0]+'?perfil=gestor';
+  return pageHead('Configurações','Acesso, compartilhamento e cópia de segurança dos dados.')+
+  '<div class="row2"><div class="card"><div class="card-h"><h2>Link para os gestores</h2></div><div class="card-b"><p style="margin-top:0;color:var(--muted)">Abre o sistema já no perfil de gestor. Para entrar como RH é preciso da senha.</p><div style="display:flex;gap:8px"><input readonly id="lk" value="'+esc(link)+'" aria-label="Link para gestores"><button class="btn" type="button" data-action="copy-link">'+ico('link')+'Copiar</button></div></div></div>'+
+  '<div class="card"><div class="card-h"><h2>Acesso do RH</h2></div><div class="card-b"><p style="margin-top:0;color:var(--muted)">'+(S.cfg.rhHash?'Senha do RH definida.':'Nenhuma senha definida ainda.')+' Ela vale para este navegador.</p><button class="btn" type="button" data-action="set-pass"'+(isRH()||!S.cfg.rhHash?'':' disabled')+'>'+ico('lock')+(S.cfg.rhHash?'Alterar senha':'Definir senha')+'</button>'+(isRH()||!S.cfg.rhHash?'':'<div class="hint">Entre como RH para alterar.</div>')+'</div></div></div>'+
+  '<div class="card" style="margin-top:18px"><div class="card-h"><h2>Dados e cópia de segurança</h2></div><div class="card-b"><p style="margin-top:0;color:var(--muted)">Os dados ficam salvos neste navegador. Faça o backup com frequência e guarde o arquivo em local seguro.</p><div class="actions">'+
+   '<button class="btn" type="button" data-action="csv">'+ico('down')+'Exportar planilha (CSV)</button>'+
+   '<button class="btn" type="button" data-action="backup">'+ico('down')+'Baixar backup (JSON)</button>'+
+   (isRH()?'<label class="btn" style="margin:0">'+ico('up')+'Restaurar backup<input type="file" accept=".json,application/json" data-restore style="display:none"></label><button class="btn danger" type="button" data-action="reset">Restaurar dados de exemplo</button>':'')+
+  '</div></div></div>'+
+  '<div class="card" style="margin-top:18px"><div class="card-h"><h2>Sincronização entre computadores</h2></div><div class="card-b"><span class="pill '+(cloud?'ok':'idle')+'">'+(cloud?'Firebase ativo':'Somente neste navegador')+'</span><p style="color:var(--muted);margin-bottom:0">Veja no README como ligar o Firebase para que vários gestores preencham ao mesmo tempo.</p></div></div>';
+};
+
+/* ---------- detalhe do treinamento (ciclo completo) ---------- */
+function abrirDetalhe(id){
+  var r=S.records.filter(function(x){return x.id===id})[0];if(!r)return;
+  var e=etapa(r),p=eficaciaPrazoInfo(r);
+  var tl=[
+   ['Planejado','Criado '+br(r.criadoEm)+(r.criadoPor?' por '+r.criadoPor:'')+' · '+r.mes+'/'+anoCiclo(r),true],
+   ['Validado pelo RH',r.validado?'Plano travado para o gestor':'Aguardando o RH',r.validado],
+   ['Executado',r.statusExecucao==='Realizado'?r.qtdEfetiva+' de '+r.qtd+' participantes em '+br(r.dataExecucao)+(r.presenca?' · lista conferida':' · lista pendente'):r.statusExecucao==='Planejado'?'Ainda não realizado':r.statusExecucao,r.statusExecucao==='Realizado'],
+   ['Reação',r.notaReacao!==''?'Nota '+r.notaReacao+' de 10':'Sem nota registrada',r.notaReacao!==''],
+   ['Eficácia',r.eficacia!=='Pendente'?r.eficacia+(r.evidenciaTexto?' · '+r.evidenciaTexto:''):(p?'Avaliar até '+br(p.data)+(p.atrasada?' (vencido)':''):'Prazo de '+r.prazoEficacia+' dias após a execução'),r.eficacia!=='Pendente']
+  ];
+  var firstPending=tl.findIndex(function(t){return !t[2]});
+  var body='<div style="margin-bottom:16px">'+pill(e.t,e.tone)+' '+critPill(r.criticidade)+'</div>'+
+   '<div class="sect">Andamento</div><ol class="tl">'+tl.map(function(t,i){return '<li class="'+(t[2]?'done':i===firstPending?'now':'')+'"><span class="mk">'+(t[2]?'✓':i+1)+'</span><div><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></div></li>'}).join('')+'</ol>'+
+   '<div class="sect">Dados</div><dl class="kv"><dt>Tema</dt><dd>'+esc(r.tema)+'</dd><dt>Local</dt><dd>'+esc(r.gerencia)+' · '+esc(r.setor===TODOS?'Todos os setores':r.setor)+'</dd><dt>Público-alvo</dt><dd>'+esc(r.publico)+'</dd><dt>Líder</dt><dd>'+esc(r.lider)+'</dd><dt>Origem</dt><dd>'+esc(r.origem)+'</dd><dt>Carga horária</dt><dd>'+r.cargaHoraria+' h</dd><dt>Indicador de eficácia</dt><dd>'+esc(r.indicador)+'</dd>'+(r.obsExecucao?'<dt>Observações</dt><dd>'+esc(r.obsExecucao)+'</dd>':'')+'</dl>'+evidLinks(r);
+  var foot='<button class="btn" type="button" data-action="whats" data-id="'+esc(r.id)+'">'+ico('msg')+'Mensagem de cobrança</button>'+
+   (podeEditarPlano(r)&&podeNaGerencia(r)?'<button class="btn danger" type="button" data-action="excluir" data-id="'+esc(r.id)+'">'+ico('trash')+'Excluir</button><button class="btn" type="button" data-action="editar" data-id="'+esc(r.id)+'">'+ico('edit')+'Editar plano</button>':'')+
+   '<button class="btn primary" type="button" data-action="'+(r.statusExecucao==='Realizado'?'avaliar':'executar')+'" data-id="'+esc(r.id)+'">'+(r.statusExecucao==='Realizado'?'Avaliar eficácia':'Registrar execução')+'</button>';
+  openDrawer(r.tema,r.setor===TODOS?r.gerencia:r.setor+' · '+r.gerencia,body,foot);
+}
+
+/* ---------- formulário da LNT ---------- */
+function setoresOpts(g,sel){
+  if(g===TODAS)return '<option>'+TODOS+'</option>';
+  return '<option value="'+TODOS+'">'+TODOS+' DA GERÊNCIA ('+quadroDe(g)+')</option>'+S.org.filter(function(u){return u.gerencia===g}).map(function(u){return '<option value="'+esc(u.setor)+'"'+(u.setor===sel?' selected':'')+'>'+esc(u.setor)+' ('+u.ativos+')</option>'}).join('');
+}
+function abrirForm(id){
+  var r=id?S.records.filter(function(x){return x.id===id})[0]:null;
+  if(r&&!podeEditarPlano(r)){toast('Plano validado pelo RH: só o RH pode alterar.');return}
+  if(!isRH()&&!S.name){abrirSessao(function(){abrirForm(id)});return}
+  var g0=r?r.gerencia:(!isRH()&&S.gerencia?S.gerencia:(gerencias()[0]||''));
+  var gOpts=(isRH()?[TODAS]:[]).concat(isRH()||!S.gerencia?gerencias():[S.gerencia]).map(function(g){return '<option value="'+esc(g)+'"'+(g===g0?' selected':'')+'>'+esc(g)+'</option>'}).join('');
+  var v=r||blank({lider:S.name,gerencia:g0,qtd:quadroDe(g0),baseQtd:quadroDe(g0),setor:TODOS});
+  var body='<form id="fLnt" data-form="lnt" novalidate><input type="hidden" name="id" value="'+esc(r?r.id:'')+'">'+
+   '<div class="sect">Quando e quão urgente</div><div class="row3"><div class="field"><label for="a1">Ciclo</label><select id="a1" name="ciclo"><option'+(v.ciclo==='LNT 2027'?' selected':'')+'>LNT 2027</option><option'+(v.ciclo==='Fechamento 2026'?' selected':'')+'>Fechamento 2026</option></select></div>'+
+   '<div class="field"><label for="a2">Mês previsto</label><select id="a2" name="mes">'+MESES.map(function(m){return '<option'+(m===v.mes?' selected':'')+'>'+m+'</option>'}).join('')+'</select></div>'+
+   '<div class="field"><label for="a3">Prioridade</label><select id="a3" name="criticidade">'+[['Alta','Alta · obrigatório, ONA ou risco'],['Média','Média · melhoria de processo'],['Baixa','Baixa · desenvolvimento']].map(function(c){return '<option value="'+c[0]+'"'+(c[0]===v.criticidade?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select></div></div>'+
+   '<div class="sect">Quem vai participar</div><div class="row2"><div class="field"><label for="b1">Gerência</label><select id="b1" name="gerencia" data-change="ger">'+gOpts+'</select></div>'+
+   '<div class="field"><label for="b2">Setor</label><select id="b2" name="setor" data-change="setor">'+setoresOpts(g0,v.setor)+'</select></div></div>'+
+   '<div class="row2"><div class="field"><label for="b3">Participantes previstos</label><input id="b3" name="qtd" type="number" min="1" value="'+v.qtd+'" data-input="qtd" required><div class="hint" id="qtdHint"></div></div>'+
+   '<div class="field"><label for="b4">Público-alvo / cargos</label><input id="b4" name="publico" value="'+esc(v.publico)+'" placeholder="Ex.: Enfermeiros e técnicos" required></div></div>'+
+   '<input type="hidden" name="baseQtd" id="baseQtd" value="'+v.baseQtd+'">'+
+   '<div class="sect">O treinamento</div><div class="field"><label for="c1">Tema</label><input id="c1" name="tema" value="'+esc(v.tema)+'" placeholder="Ex.: Protocolo de sepse e deterioração clínica" required></div>'+
+   '<div class="row3"><div class="field"><label for="c2">Carga horária (h)</label><input id="c2" name="cargaHoraria" type="number" min="1" value="'+v.cargaHoraria+'" required></div>'+
+   '<div class="field" style="grid-column:span 2"><label for="c3">Origem da demanda</label><select id="c3" name="origem">'+['Indicador / Meta Assistencial','Requisito ONA / Auditoria / Norma','Reanálise 2026 (Não realizado)','Novo Processo / Sistema','Reciclagem Obrigatória'].map(function(o){return '<option'+(o===v.origem?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div></div>'+
+   '<div class="field"><label for="c4">Líder solicitante</label><input id="c4" name="lider" value="'+esc(v.lider)+'" required></div>'+
+   '<div class="sect">Como saberemos que funcionou</div><div class="panel"><div class="field"><label for="d1">Indicador ou comportamento esperado</label><input id="d1" name="indicador" value="'+esc(v.indicador)+'" placeholder="Ex.: Reduzir falhas de checagem a zero nas auditorias" required></div>'+
+   '<div class="field" style="margin-bottom:0"><label for="d2">Verificar em</label><select id="d2" name="prazoEficacia">'+[30,60,90].map(function(d){return '<option value="'+d+'"'+(num(v.prazoEficacia)===d?' selected':'')+'>'+d+' dias após a execução</option>'}).join('')+'</select></div></div>'+
+   '<div class="err" id="formErr" role="alert"></div></form>';
+  openDrawer(r?'Editar LNT':'Nova LNT',r?r.tema:'Preencha o plano; o RH valida depois.',body,
+   '<button class="btn" type="button" data-action="close-drawer">Cancelar</button><button class="btn primary" type="submit" form="fLnt">Salvar</button>');
+  qtdHint();
+}
+function qtdHint(){
+  var q=$('#b3'),b=$('#baseQtd'),h=$('#qtdHint');if(!q||!h)return;
+  var d=num(q.value)-num(b.value);
+  h.innerHTML=d===0?'Quadro oficial: <b>'+b.value+'</b>':'Quadro: '+b.value+' · '+(d>0?'+'+d+' acima do quadro':d+' (turma parcial)')+' · <a href="#" data-action="restore-qtd">usar quadro</a>';
+}
+function salvarLnt(f){
+  var fd={};new FormData(f).forEach(function(v,k){fd[k]=v});
+  var err=$('#formErr'),req=['tema','publico','lider','indicador'],miss=req.filter(function(k){return !String(fd[k]||'').trim()});
+  if(miss.length||num(fd.qtd)<1||num(fd.cargaHoraria)<1){err.textContent='Preencha todos os campos obrigatórios. Participantes e carga horária devem ser maiores que zero.';return}
+  var ex=fd.id?S.records.filter(function(x){return x.id===fd.id})[0]:null;
+  if(ex&&!podeEditarPlano(ex)){err.textContent='Este plano foi validado pelo RH.';return}
+  var up={ciclo:fd.ciclo,mes:fd.mes,criticidade:fd.criticidade,gerencia:fd.gerencia,setor:fd.setor,qtd:Math.round(num(fd.qtd)),baseQtd:Math.round(num(fd.baseQtd)),
+   publico:fd.publico.trim(),tema:fd.tema.trim(),cargaHoraria:Math.round(num(fd.cargaHoraria)),origem:fd.origem,lider:fd.lider.trim(),indicador:fd.indicador.trim(),prazoEficacia:num(fd.prazoEficacia)};
+  if(ex)Object.assign(ex,up);else S.records.unshift(blank(Object.assign(up,{criadoPor:S.name})));
+  persist();closeDrawer();render();toast(ex?'LNT atualizada.':'LNT registrada. O RH precisa validá-la.');
+}
+
+/* ---------- execução ---------- */
+function abrirExecucao(id){
+  var r=S.records.filter(function(x){return x.id===id})[0];if(!r)return;
+  if(!podeNaGerencia(r)){toast('Este treinamento pertence a outra gerência.');return}
+  var body=(!r.validado?'<div class="notice">Esta LNT ainda não foi validada pelo RH.</div>':'')+
+  '<form id="fEx" data-form="exec" novalidate><input type="hidden" name="id" value="'+esc(r.id)+'">'+
+  '<div class="panel" style="display:flex;justify-content:space-between"><div><small class="t-sub">Previsto na LNT</small><div style="font-weight:700;font-size:18px">'+r.qtd+' colaboradores</div></div><div style="text-align:right"><small class="t-sub">Adesão</small><div style="font-weight:700;font-size:18px" id="adPrev">0%</div></div></div>'+
+  '<div class="row2"><div class="field"><label for="e1">Situação</label><select id="e1" name="statusExecucao">'+[['Planejado','Ainda não realizado'],['Em Andamento','Em andamento (turmas parciais)'],['Realizado','Realizado'],['Reprogramado 2027','Não realizado · reprogramar 2027']].map(function(s){return '<option value="'+s[0]+'"'+(s[0]===r.statusExecucao?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div>'+
+  '<div class="field"><label for="e2">Data de realização</label><input id="e2" type="date" name="dataExecucao" value="'+esc(r.dataExecucao)+'" max="'+todayISO()+'"></div></div>'+
+  '<div class="field"><label for="e3">Participantes efetivos (concluintes)</label><input id="e3" type="number" min="0" name="qtdEfetiva" value="'+r.qtdEfetiva+'" data-input="adesao"><div class="hint">Alimenta a adesão do setor e do hospital.</div></div>'+
+  '<label style="display:flex;gap:10px;align-items:center;font-weight:550"><input type="checkbox" name="presenca" style="width:auto"'+(r.presenca?' checked':'')+'>Lista de presença assinada conferida e entregue ao RH</label>'+
+  '<div class="field" style="margin-top:14px"><label for="e4">Observações ou justificativa de ausências</label><input id="e4" name="obsExecucao" value="'+esc(r.obsExecucao)+'" placeholder="Ex.: 2 em férias farão a turma complementar"></div>'+
+  '<div class="err" id="formErr" role="alert"></div></form>';
+  openDrawer('Registrar execução',r.tema+' · '+(r.setor===TODOS?r.gerencia:r.setor),body,'<button class="btn" type="button" data-action="close-drawer">Cancelar</button><button class="btn primary" type="submit" form="fEx">Salvar</button>');
+  adesaoPrev(r);
+}
+function adesaoPrev(r){var el=$('#adPrev'),q=$('#e3');if(!el||!q)return;r=r||S.records.filter(function(x){return x.id===$('#fEx [name=id]').value})[0];el.textContent=pct(num(q.value),r.qtd)+'% ('+num(q.value)+'/'+r.qtd+')'}
+function salvarExec(f){
+  var fd=new FormData(f),r=S.records.filter(function(x){return x.id===fd.get('id')})[0],err=$('#formErr');if(!r)return;
+  var st=fd.get('statusExecucao'),dt=fd.get('dataExecucao'),q=Math.round(num(fd.get('qtdEfetiva')));
+  if(st==='Realizado'&&!dt){err.textContent='Informe a data de realização.';return}
+  if(dt&&dt>todayISO()){err.textContent='A data de realização não pode ser futura.';return}
+  if((st==='Realizado'||st==='Em Andamento')&&q<1){err.textContent='Informe quantos colaboradores participaram.';return}
+  if(q>r.qtd*2){err.textContent='Participantes efetivos muito acima do previsto ('+r.qtd+'). Confira o número.';return}
+  if(r.eficacia!=='Pendente'&&st!=='Realizado'){err.textContent='Este treinamento já tem avaliação de eficácia. Remova-a antes de alterar a situação.';return}
+  r.statusExecucao=st;r.dataExecucao=st==='Realizado'||st==='Em Andamento'?dt:'';r.qtdEfetiva=(st==='Planejado'||st==='Reprogramado 2027')?0:q;r.presenca=fd.get('presenca')==='on';r.obsExecucao=String(fd.get('obsExecucao')||'').trim();
+  persist();closeDrawer();render();toast('Execução registrada.');
+}
+
+/* ---------- eficácia ---------- */
+var anexoTmp={nome:'',data:''};
+function abrirEficacia(id){
+  var r=S.records.filter(function(x){return x.id===id})[0];if(!r)return;
+  if(!podeNaGerencia(r)){toast('Este treinamento pertence a outra gerência.');return}
+  if(r.statusExecucao!=='Realizado'){toast('Registre a execução como “Realizado” antes de avaliar a eficácia.');return}
+  anexoTmp={nome:r.anexoNome,data:r.anexoData};var p=eficaciaPrazoInfo(r);
+  var body='<div class="panel"><small class="t-sub">Indicador combinado na LNT</small><div style="font-weight:600;margin-top:3px">'+esc(r.indicador)+'</div>'+(p?'<div class="hint">Prazo de verificação: '+br(p.data)+(p.atrasada?' (vencido)':'')+'</div>':'')+'</div>'+
+  '<form id="fEf" data-form="efic" novalidate><input type="hidden" name="id" value="'+esc(r.id)+'">'+
+  '<div class="row2"><div class="field"><label for="f1">Nota de reação (0 a 10)</label><input id="f1" name="notaReacao" type="number" min="0" max="10" step="0.1" value="'+esc(r.notaReacao)+'" placeholder="Ex.: 9,5"></div>'+
+  '<div class="field"><label for="f2">Parecer</label><select id="f2" name="eficacia">'+[['Pendente','Ainda sem parecer'],['Eficaz','Eficaz · objetivo atingido'],['Parcialmente Eficaz','Parcialmente eficaz · requer reforço'],['Ineficaz','Ineficaz · requer nova ação']].map(function(s){return '<option value="'+s[0]+'"'+(s[0]===r.eficacia?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select></div></div>'+
+  '<div class="field"><label for="f3">Evidência observada</label><textarea id="f3" name="evidenciaTexto" rows="3" placeholder="Descreva a melhoria no indicador, na auditoria ou no comportamento">'+esc(r.evidenciaTexto)+'</textarea></div>'+
+  '<div class="field"><label for="f4">Link da evidência (Drive, SharePoint…)</label><input id="f4" name="evidenciaLink" type="url" value="'+esc(r.evidenciaLink)+'" placeholder="https://"></div>'+
+  '<div class="field"><label for="f5">Ou anexar arquivo (até 400 KB)</label><input id="f5" type="file" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.doc,.docx" data-change="arquivo"><div class="hint" id="arqInfo">'+(anexoTmp.nome?'Anexo atual: '+esc(anexoTmp.nome)+' · <a href="#" data-action="rm-anexo">remover</a>':'Nenhum arquivo anexado. Para arquivos maiores, use o link.')+'</div></div>'+
+  '<div class="err" id="formErr" role="alert"></div></form>';
+  openDrawer('Avaliar eficácia',r.tema,body,'<button class="btn" type="button" data-action="close-drawer">Cancelar</button><button class="btn primary" type="submit" form="fEf">Salvar avaliação</button>');
+}
+function salvarEfic(f){
+  var fd=new FormData(f),r=S.records.filter(function(x){return x.id===fd.get('id')})[0],err=$('#formErr');if(!r)return;
+  var nota=String(fd.get('notaReacao')||'').trim(),ef=fd.get('eficacia'),txt=String(fd.get('evidenciaTexto')||'').trim(),link=String(fd.get('evidenciaLink')||'').trim();
+  if(nota!==''&&(num(nota)<0||num(nota)>10||!isFinite(Number(nota)))){err.textContent='A nota deve estar entre 0 e 10.';return}
+  if(link&&!safeUrl(link)){err.textContent='O link precisa começar com http:// ou https://.';return}
+  if(ef!=='Pendente'&&!txt&&!link&&!anexoTmp.nome){err.textContent='Para dar um parecer, registre a evidência: texto, link ou arquivo.';return}
+  r.notaReacao=nota;r.eficacia=ef;r.evidenciaTexto=txt;r.evidenciaLink=link;r.anexoNome=anexoTmp.nome;r.anexoData=anexoTmp.data;
+  persist();closeDrawer();render();toast('Avaliação salva.');
+}
+
+/* ---------- sessão e perfil ---------- */
+function hash(s){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode('amecor-lnt|'+s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0')}).join('')});
+  }
+  var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return Promise.resolve('x'+h);
+}
+var afterSession=null;
+function abrirSessao(cb){
+  afterSession=cb||null;
+  openModal('<h2>Quem está acessando?</h2><p>Seu nome identifica quem lança e atualiza cada treinamento.</p>'+
+   '<div class="seg" role="tablist" style="margin-bottom:16px"><button type="button" class="'+(isRH()?'':'on')+'" data-action="tab-sess" data-v="gestor">Gestor</button><button type="button" class="'+(isRH()?'on':'')+'" data-action="tab-sess" data-v="rh">RH</button></div>'+
+   '<form data-form="sess" id="fSess" novalidate><input type="hidden" name="role" value="'+(isRH()?'rh':'gestor')+'">'+
+   '<div class="field"><label for="s1">Nome e cargo</label><input id="s1" name="name" value="'+esc(S.name)+'" placeholder="Ex.: Ana Paula · Coord. UTI" required></div>'+
+   '<div class="field" id="sg" '+(isRH()?'hidden':'')+'><label for="s2">Sua gerência</label><select id="s2" name="gerencia">'+gerencias().map(function(g){return '<option'+(g===S.gerencia?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select></div>'+
+   '<div class="field" id="sp" '+(isRH()?'':'hidden')+'><label for="s3">Senha do RH</label><input id="s3" name="senha" type="password" autocomplete="current-password">'+(S.cfg.rhHash?'':'<div class="hint">Primeiro acesso: escolha uma senha (mínimo 6 caracteres). Ela ficará salva só como código irreversível.</div>')+'</div>'+
+   '<div class="err" id="sErr" role="alert"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn" type="button" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit">Entrar</button></div></form>');
+}
+function entrar(f){
+  var fd=new FormData(f),role=fd.get('role'),name=String(fd.get('name')||'').trim(),err=$('#sErr');
+  if(!name){err.textContent='Informe seu nome.';return}
+  function ok(){S.role=role;S.name=name;S.gerencia=role==='gestor'?String(fd.get('gerencia')||''):'';saveSession();closeModal();render();toast('Olá, '+name.split(' ')[0]+'.');var cb=afterSession;afterSession=null;if(cb)cb()}
+  if(role==='gestor')return ok();
+  var pw=String(fd.get('senha')||'');
+  if(!S.cfg.rhHash){
+    if(pw.length<6){err.textContent='Escolha uma senha com pelo menos 6 caracteres.';return}
+    hash(pw).then(function(h){S.cfg.rhHash=h;persist();ok()});return;
+  }
+  hash(pw).then(function(h){if(h===S.cfg.rhHash)ok();else err.textContent='Senha incorreta.'});
+}
+function trocarSenha(){
+  openModal('<h2>'+(S.cfg.rhHash?'Alterar senha do RH':'Definir senha do RH')+'</h2><p>Mínimo de 6 caracteres.</p><form data-form="pass" novalidate><div class="field"><label for="p1">Nova senha</label><input id="p1" name="p" type="password" autocomplete="new-password"></div><div class="err" id="pErr" role="alert"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>');
+}
+
+/* ---------- WhatsApp, CSV, backup ---------- */
+function whats(id){
+  var r=S.records.filter(function(x){return x.id===id})[0];if(!r)return;var p=[];
+  if(!r.validado)p.push('• Aguardar a validação do RH');
+  if(r.validado&&r.statusExecucao==='Planejado')p.push('• Registrar a execução do treinamento');
+  if(r.statusExecucao==='Realizado'&&!r.presenca)p.push('• Entregar a lista de presença assinada ao RH');
+  if(r.statusExecucao==='Realizado'&&r.eficacia==='Pendente')p.push('• Avaliar a eficácia e anexar a evidência'+(prazoFinal(r)?' (até '+br(prazoFinal(r))+')':''));
+  var msg='Olá, '+r.lider+'! Tudo bem?\n\nPassando para alinhar o treinamento *'+r.tema+'* ('+(r.setor===TODOS?r.gerencia:r.setor)+' · '+r.mes+'/'+anoCiclo(r)+').\n\n'+(p.length?'*Pendências:*\n'+p.join('\n'):'Todas as etapas deste treinamento estão em dia.')+'\n\nQualquer dúvida, o RH / T&D está à disposição.';
+  openModal('<h2>Mensagem de cobrança</h2><p>Copie e envie pelo WhatsApp.</p><textarea id="wtxt" rows="9" readonly>'+esc(msg)+'</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" type="button" data-action="close-modal">Fechar</button><button class="btn primary" type="button" data-action="copy-wtxt">Copiar texto</button></div>');
+}
+function baixar(nome,tipo,conteudo){var a=document.createElement('a'),u=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
+function csv(){
+  var h=['Ciclo','Mês','Gerência','Setor','Tema','Público','Previstos','Efetivos','Adesão %','Situação','Data execução','Carga horária','Prioridade','Origem','Líder','Indicador','Prazo eficácia (dias)','Presença conferida','Validado RH','Nota reação','Eficácia','Evidência'];
+  var rows=S.records.map(function(r){return [r.ciclo,r.mes,r.gerencia,r.setor,r.tema,r.publico,r.qtd,r.qtdEfetiva,(r.statusExecucao==='Realizado'||r.statusExecucao==='Em Andamento')?pct(r.qtdEfetiva,r.qtd):'',r.statusExecucao,r.dataExecucao,r.cargaHoraria,r.criticidade,r.origem,r.lider,r.indicador,r.prazoEficacia,r.presenca?'Sim':'Não',r.validado?'Sim':'Não',r.notaReacao,r.eficacia,r.evidenciaTexto].map(csvCell).join(';')});
+  baixar('Amecor_LNT_'+todayISO()+'.csv','text/csv;charset=utf-8','\uFEFF'+[h.map(csvCell).join(';')].concat(rows).join('\r\n'));
+}
+
+/* ---------- eventos (delegados, sem onclick inline) ---------- */
+function rec(id){return S.records.filter(function(x){return x.id===id})[0]}
+document.addEventListener('click',function(ev){
+  var o=ev.target.closest('[data-open]');
+  var a=ev.target.closest('[data-action]');
+  if(a){var act=a.dataset.action,id=a.dataset.id;
+    if(a.tagName==='A')ev.preventDefault();
+    switch(act){
+      case 'goto':pendingOpen=id;location.hash='#/'+a.dataset.go;break;
+      case 'close-drawer':closeDrawer();break;
+      case 'close-modal':closeModal();break;
+      case 'novo':abrirForm();break;
+      case 'editar':abrirForm(id);break;
+      case 'executar':abrirExecucao(id);break;
+      case 'avaliar':abrirEficacia(id);break;
+      case 'whats':whats(id);break;
+      case 'copy-wtxt':$('#wtxt').select();try{document.execCommand('copy');toast('Mensagem copiada.')}catch(e){}break;
+      case 'open-session':abrirSessao();break;
+      case 'tab-sess':var rl=a.dataset.v;$('#fSess [name=role]').value=rl;$('#sg').hidden=rl==='rh';$('#sp').hidden=rl!=='rh';a.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===a)});break;
+      case 'validar':ev.stopPropagation();if(!isRH())return;var r=rec(id);r.validado=!r.validado;persist();render();toast(r.validado?'LNT validada. O plano ficou travado para o gestor.':'Validação removida.');break;
+      case 'excluir':var rx=rec(id);if(!rx||!podeEditarPlano(rx))break;if(confirm('Excluir “'+rx.tema+'”? Esta ação não pode ser desfeita.')){S.records=S.records.filter(function(x){return x.id!==id});if(cloud)cloud.remove(id);persist();closeDrawer();render();toast('Registro removido.')}break;
+      case 'restore-qtd':$('#b3').value=$('#baseQtd').value;qtdHint();break;
+      case 'rm-anexo':anexoTmp={nome:'',data:''};$('#arqInfo').textContent='Anexo removido ao salvar.';break;
+      case 'rm-org':if(!isRH())break;var u=S.org[+a.dataset.i];var uso=S.records.filter(function(x){return x.gerencia===u.gerencia&&x.setor===u.setor}).length;
+        if(confirm('Remover “'+u.setor+'”?'+(uso?'\n\nAtenção: '+uso+' treinamento(s) usam este setor e continuarão exibindo o nome.':''))){S.org.splice(+a.dataset.i,1);persist();render();toast('Setor removido.')}break;
+      case 'csv':csv();toast('Planilha exportada.');break;
+      case 'backup':baixar('Amecor_LNT_backup_'+todayISO()+'.json','application/json',JSON.stringify({v:2,records:S.records,org:S.org},null,1));toast('Backup baixado.');break;
+      case 'print':window.print();break;
+      case 'copy-link':$('#lk').select();try{document.execCommand('copy');toast('Link copiado.')}catch(e){}break;
+      case 'set-pass':trocarSenha();break;
+      case 'reset':if(isRH()&&confirm('Substituir TODOS os dados atuais pelos dados de exemplo? Faça um backup antes.')){S.records=seed();S.org=ORG0.slice();persist();render();toast('Dados de exemplo restaurados.')}break;
+    }
+    return;
+  }
+  if(o&&!ev.target.closest('button')){abrirDetalhe(o.dataset.open)}
+});
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else closeDrawer()}
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('tr.click')){ev.preventDefault();abrirDetalhe(ev.target.dataset.open)}
+});
+document.addEventListener('submit',function(ev){
+  var f=ev.target.closest('[data-form]');if(!f)return;ev.preventDefault();
+  switch(f.dataset.form){
+    case 'lnt':salvarLnt(f);break;case 'exec':salvarExec(f);break;case 'efic':salvarEfic(f);break;case 'sess':entrar(f);break;
+    case 'pass':var p=new FormData(f).get('p');if(String(p).length<6){$('#pErr').textContent='Use pelo menos 6 caracteres.';break}hash(p).then(function(h){S.cfg.rhHash=h;persist();closeModal();render();toast('Senha atualizada.')});break;
+    case 'org':if(!isRH())break;var d=new FormData(f),g=String(d.get('gerencia')).trim(),s=String(d.get('setor')).trim().toUpperCase(),a=Math.round(num(d.get('ativos')));if(!g||!s||a<0)break;
+      var e=S.org.filter(function(u){return u.gerencia===g&&u.setor===s})[0];if(e)e.ativos=a;else S.org.push({gerencia:g,setor:s,ativos:a});
+      S.org.sort(function(x,y){return x.gerencia.localeCompare(y.gerencia,'pt-BR')||x.setor.localeCompare(y.setor,'pt-BR')});persist();render();toast('Estrutura atualizada.');break;
+  }
+});
+document.addEventListener('input',function(ev){
+  var t=ev.target;
+  if(t.dataset.filter){filtro[t.dataset.filter]=t.value;var pos=t.selectionStart;var rt=rota();var sc=window.scrollY;render();window.scrollTo(0,sc);if(t.dataset.filter==='q'){var n=$('#fq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
+  else if(t.dataset.input==='qtd')qtdHint();
+  else if(t.dataset.input==='adesao')adesaoPrev();
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.dataset.filter&&t.tagName==='SELECT'){/* já tratado por input */return}
+  if(t.dataset.change==='ger'){var g=t.value;$('#b2').innerHTML=setoresOpts(g);var v=quadroDe(g);$('#b3').value=v;$('#baseQtd').value=v;qtdHint()}
+  else if(t.dataset.change==='setor'){var v2=quadroDe($('#b1').value,t.value);$('#b3').value=v2;$('#baseQtd').value=v2;qtdHint()}
+  else if(t.dataset.change==='arquivo'){
+    var f=t.files[0];if(!f)return;
+    if(f.size>400*1024){toast('Arquivo acima de 400 KB. Use o link da evidência.');t.value='';return}
+    var rd=new FileReader();rd.onload=function(){anexoTmp={nome:f.name,data:rd.result};$('#arqInfo').textContent='Anexo pronto: '+f.name};rd.readAsDataURL(f);
+  }else if(t.dataset.restore!==undefined){
+    var fl=t.files[0];if(!fl||!isRH())return;
+    var r2=new FileReader();r2.onload=function(){try{var j=JSON.parse(r2.result);if(!Array.isArray(j.records)||!Array.isArray(j.org))throw 0;
+      if(!confirm('Substituir os dados atuais por '+j.records.length+' treinamento(s) do backup?'))return;
+      S.records=j.records.map(function(x){return blank(x)});S.org=j.org;persist();render();toast('Backup restaurado.')}catch(e){toast('Arquivo de backup inválido.')}};r2.readAsText(fl);
+  }
+});
+var pendingOpen=null;
+window.addEventListener('hashchange',function(){closeDrawer();render();window.scrollTo(0,0);if(pendingOpen){var id=pendingOpen;pendingOpen=null;abrirDetalhe(id)}});
+$('#modal').addEventListener('click',function(e){if(e.target.id==='modal')closeModal()});
+
+/* ---------- Firebase opcional ---------- */
+function initCloud(){
+  if(!FIREBASE_CONFIG)return;
+  Promise.all([import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')]).then(function(m){
+    var app=m[0].initializeApp(FIREBASE_CONFIG),db=m[1].getFirestore(app),fs=m[1];
+    var col=fs.collection(db,'artifacts',APP_ID,'public','data','lnt_records');
+    var applyingRemote=false;
+    cloud={
+      push:function(){if(applyingRemote)return;S.records.forEach(function(r){fs.setDoc(fs.doc(db,'artifacts',APP_ID,'public','data','lnt_records',r.id),r).catch(function(e){console.error(e)})})},
+      remove:function(id){fs.deleteDoc(fs.doc(db,'artifacts',APP_ID,'public','data','lnt_records',id)).catch(function(e){console.error(e)})}
+    };
+    fs.onSnapshot(col,function(snap){if(snap.empty)return;applyingRemote=true;S.records=snap.docs.map(function(d){return blank(d.data())});save(K.rec,S.records);applyingRemote=false;render()});
+    render();
+  }).catch(function(e){console.error('Firebase indisponível, usando dados locais.',e)});
+}
+
+render();initCloud();
+if(!S.name)setTimeout(function(){abrirSessao()},250);
+})();
+</script>
+</body>
+</html>
