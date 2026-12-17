@@ -21,7 +21,8 @@ Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...), então 
 |---|---|
 | Início | Indicadores, funil das 5 etapas e lista do que precisa de atenção |
 | Planejamento | Tabela da LNT, filtros e detalhe com a linha do tempo do treinamento |
-| Nova LNT / Editar | Formulário em página inteira (`#/nova`, `#/editar/<id>`), aberto pelo botão "Nova LNT" ou "Editar plano" |
+| Nova LNT / Editar | Formulário em página inteira (`#/nova`, `#/editar/<id>`) |
+| Registrar execução / Avaliar eficácia | Também em página inteira (`#/executar/<id>`, `#/avaliar/<id>`); o menu mantém Execução ou Eficácia ativo |
 | Execução | Registro de participantes efetivos e presença, agrupado por situação |
 | Eficácia | O que avaliar agora, prazos vencidos e avaliações concluídas |
 | Painel | Adesão, horas, meses e prioridades por gerência |
