@@ -25,11 +25,23 @@ Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...), então 
 | Eficácia | O que avaliar agora, prazos vencidos e avaliações concluídas |
 | Painel | Adesão, horas, meses e prioridades por gerência |
 | Estrutura | Quadro oficial de gerências e setores (base do cálculo de participantes) |
-| Configurações | Link para gestores, senha do RH, exportação e backup |
+| Gestores | (RH) Cadastro de quem acessa: usuário, gerência e senha inicial; redefinir e remover |
+| Configurações | Endereço do sistema, minha senha, exportação e backup |
 
 ## Identidade visual
 
 Cores oficiais do Hospital Amecor: verde-escuro `#084638` (títulos, botões e faixa lateral), verde principal `#14A983` (barras e destaques), vermelho-escuro `#9F3131` e vermelho `#E7304C` (alertas). Fundo branco. O logo é o arquivo oficial (versão branca, para fundo escuro), usado sem alterações. Só essas cores são usadas. Para distinguir aviso de erro sem uma cor extra: o erro é preenchido em vermelho-escuro e o aviso só tem contorno.
+
+## Acesso (login único, no modelo da Lista Mestra da Qualidade)
+
+Ao abrir o sistema aparece só a tela de login, sem nenhum dado por trás. O perfil é escolhido **uma vez, ali**; dentro do sistema não existe botão para trocar de perfil (para mudar, use **Sair**).
+
+- **RH**: só senha. No primeiro acesso o sistema pede para criar a senha (mínimo de 8 caracteres; não existe senha pré-definida).
+- **Gestor da área**: usuário e senha. O RH cadastra o gestor em **Gestores** com uma senha inicial; no primeiro acesso o gestor é obrigado a trocar essa senha.
+- Mensagem de erro única ("Credenciais inválidas."), sem revelar se o usuário existe.
+- Bloqueio de 15 minutos após 5 tentativas erradas (controle em memória, zera ao recarregar a página).
+- Sessão de 1 hora, guardada só na aba; ao expirar volta para o login.
+- Senhas guardadas apenas como PBKDF2-SHA256 (310.000 iterações, sal individual). Nunca em texto aberto.
 
 ## Áreas por perfil
 
@@ -38,7 +50,7 @@ O RH é o dono do processo, então as duas áreas são diferentes:
 | | RH | Gestor |
 |---|---|---|
 | Primeira tela | **Central do RH**: fila de validação, cobertura da LNT por gerência, pendências para cobrar | **Meu painel**: indicadores e pendências da própria gerência |
-| Menu | Processo + **Gestão do RH** (Painel, Estrutura, Configurações), em tema escuro | Só Meu painel, Meus treinamentos, Execução e Eficácia |
+| Menu | Processo + **Gestão do RH** (Painel, Estrutura, Gestores, Configurações), em tema escuro | Só Meu painel, Meus treinamentos, Execução e Eficácia |
 | Dados vistos | Todas as gerências | Só a própria gerência e treinamentos de "todas as gerências" |
 | Validar LNT | Sim, individual ou em lote | Não |
 | Páginas do RH por endereço | Acesso | Redirecionado ao Meu painel |
@@ -55,10 +67,11 @@ O RH é o dono do processo, então as duas áreas são diferentes:
 
 Este é um sistema sem servidor. Por isso:
 
-- A senha do RH fica salva **neste navegador**, como código irreversível (SHA-256). Ela impede o uso acidental, mas **não é uma proteção forte**: quem tem acesso ao computador e conhece o navegador consegue alterar os dados.
+- Contas, senhas (só o hash) e dados ficam **neste navegador**. Um gestor cadastrado pelo RH em um computador **não existe** em outro, e o que o gestor lança não aparece na tela do RH em outro computador. O login impede o uso acidental, mas **não é proteção forte**: quem controla o navegador consegue ler ou alterar o `localStorage`.
+- O backup (Configurações) inclui as contas, com os hashes das senhas: guarde o arquivo com cuidado.
+- Contas e dados compartilhados de verdade, com bloqueio por servidor como na Lista Mestra, exigem um backend (por exemplo Supabase).
 - Os dados ficam no `localStorage` do navegador. **Faça backup** (Configurações > Baixar backup).
 - Anexos são limitados a 400 KB. Para arquivos maiores, use o link da evidência.
-- Para vários usuários com permissões reais, o caminho correto é um backend com login (por exemplo Supabase com regras por perfil).
 
 ## Sincronização com Firebase (opcional, não testada)
 
