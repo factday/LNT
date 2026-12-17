@@ -398,23 +398,26 @@ var PAGES=[
  {id:'inicio',t:'Central do RH',tg:'Meu painel',i:'home',c:function(){return isRH()?S.records.filter(function(r){return !r.validado}).length:null}},
  {id:'planejamento',t:'Planejamento',tg:'Meus treinamentos',i:'plan',c:function(){return escopo().length}},
  {id:'execucao',t:'Execução',i:'exec'},{id:'eficacia',t:'Eficácia',i:'eff'},
- {id:'painel',t:'Painel',i:'chart',rh:1,g:'Gestão do RH'},{id:'estrutura',t:'Estrutura',i:'org',rh:1,g:'Gestão do RH'},{id:'gestores',t:'Gestores',i:'user',rh:1,g:'Gestão do RH'},{id:'configuracoes',t:'Configurações',i:'cfg',rh:1,g:'Gestão do RH'}
+ {id:'painel',t:'Painel',i:'chart',rh:1,g:'Gestão do RH'},{id:'estrutura',t:'Estrutura',i:'org',rh:1,g:'Gestão do RH'},{id:'gestores',t:'Gestores',i:'user',rh:1,g:'Gestão do RH'},{id:'nova',t:'Nova LNT',i:'plan',oculta:1},{id:'configuracoes',t:'Configurações',i:'cfg',rh:1,g:'Gestão do RH'}
 ];
 function pTitle(p){return isRH()?p.t:(p.tg||p.t)}
 /* O gestor só enxerga a própria gerência (e treinamentos de todas as gerências); o RH enxerga tudo */
 function escopo(){return isRH()||!S.gerencia?S.records:S.records.filter(function(r){return r.gerencia===S.gerencia||r.gerencia===TODAS})}
 var filtro={q:'',ger:'',mes:'',ciclo:''};
-function rota(){var h=(location.hash||'#/inicio').replace('#/','').split('?')[0];return PAGES.some(function(p){return p.id===h&&(isRH()||!p.rh)})?h:'inicio'}
+function hashPath(){return (location.hash||'#/inicio').replace('#/','').split('?')[0]}
+/* #/nova = novo plano; #/editar/<id> = edita um plano (mesma página, tela cheia) */
+function editId(){var h=hashPath().split('/');return h[0]==='editar'&&h[1]?decodeURIComponent(h[1]):''}
+function rota(){var h=hashPath().split('/')[0];if(h==='editar')return 'nova';return PAGES.some(function(p){return p.id===h&&(isRH()||!p.rh)})?h:'inicio'}
 function renderNav(){
   var r=rota();
   document.body.classList.toggle('rh',isRH());
   var out='',last='';
   PAGES.forEach(function(p){
-    if(p.rh&&!isRH())return;
+    if(p.oculta||(p.rh&&!isRH()))return;
     var grp=isRH()?(p.g||'Processo'):'';
     if(grp&&grp!==last){out+='<div class="nav-label">'+grp+'</div>';last=grp}
     var c=p.c?p.c():null;
-    out+='<a href="#/'+p.id+'" class="'+(p.id===r?'on':'')+'"'+(p.id===r?' aria-current="page"':'')+'>'+ico(p.i)+pTitle(p)+(c?'<span class="count">'+c+'</span>':'')+'</a>';
+    var on=p.id===r||(r==='nova'&&p.id==='planejamento');out+='<a href="#/'+p.id+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'>'+ico(p.i)+pTitle(p)+(c?'<span class="count">'+c+'</span>':'')+'</a>';
   });
   $('#nav').innerHTML=out;
   var rb=$('#roleBadge');if(rb)rb.innerHTML=isRH()?ico('lock')+'Área do RH':'Gestor'+(S.gerencia?' · '+esc(S.gerencia):'');
@@ -426,7 +429,7 @@ function render(){
   if(!S.role)return;
   renderNav();var r=rota();
   document.title=pTitle(PAGES.filter(function(p){return p.id===r})[0])+' · Amecor Treinamento e Eficácia';
-  if((location.hash||'').replace('#/','')!==r&&location.hash)history.replaceState(null,'','#/'+r);
+  var hp=hashPath().split('/')[0];if(hp!==r&&!(hp==='editar'&&r==='nova')&&location.hash)history.replaceState(null,'','#/'+r);
   $('#view').innerHTML=VIEWS[r]();
   if(VIEWS_AFTER[r])VIEWS_AFTER[r]();
 }
@@ -654,9 +657,12 @@ function setoresOpts(g,sel){
   if(g===TODAS)return '<option>'+TODOS+'</option>';
   return '<option value="'+TODOS+'">'+TODOS+' DA GERÊNCIA ('+quadroDe(g)+')</option>'+S.org.filter(function(u){return u.gerencia===g}).map(function(u){return '<option value="'+esc(u.setor)+'"'+(u.setor===sel?' selected':'')+'>'+esc(u.setor)+' ('+u.ativos+')</option>'}).join('');
 }
-function abrirForm(id){
+function abrirForm(id){location.hash=id?'#/editar/'+encodeURIComponent(id):'#/nova'}
+VIEWS.nova=function(){
+  var id=editId();
   var r=id?S.records.filter(function(x){return x.id===id})[0]:null;
-  if(r&&!podeEditarPlano(r)){toast('Plano validado pelo RH: só o RH pode alterar.');return}
+  if(id&&!r)return pageHead('LNT não encontrada','Este plano não existe mais.','<a class="btn" href="#/planejamento">Voltar</a>');
+  if(r&&(!podeEditarPlano(r)||!podeNaGerencia(r)))return pageHead('Plano bloqueado','Plano validado pelo RH ou de outra gerência: só o RH pode alterar.','<a class="btn" href="#/planejamento">Voltar</a>');
   var g0=r?r.gerencia:(!isRH()&&S.gerencia?S.gerencia:(gerencias()[0]||''));
   var gOpts=(isRH()?[TODAS]:[]).concat(isRH()||!S.gerencia?gerencias():[S.gerencia]).map(function(g){return '<option value="'+esc(g)+'"'+(g===g0?' selected':'')+'>'+esc(g)+'</option>'}).join('');
   var v=r||blank({lider:S.name,gerencia:g0,qtd:quadroDe(g0),baseQtd:quadroDe(g0),setor:TODOS});
@@ -676,10 +682,11 @@ function abrirForm(id){
    '<div class="sect">Como saberemos que funcionou</div><div class="panel"><div class="field"><label for="d1">Indicador ou comportamento esperado</label><input id="d1" name="indicador" value="'+esc(v.indicador)+'" placeholder="Ex.: Reduzir falhas de checagem a zero nas auditorias" required></div>'+
    '<div class="field" style="margin-bottom:0"><label for="d2">Verificar em</label><select id="d2" name="prazoEficacia">'+[30,60,90].map(function(d){return '<option value="'+d+'"'+(num(v.prazoEficacia)===d?' selected':'')+'>'+d+' dias após a execução</option>'}).join('')+'</select></div></div>'+
    '<div class="err" id="formErr" role="alert"></div></form>';
-  openDrawer(r?'Editar LNT':'Nova LNT',r?r.tema:'Preencha o plano; o RH valida depois.',body,
-   '<button class="btn" type="button" data-action="close-drawer">Cancelar</button><button class="btn primary" type="submit" form="fLnt">Salvar</button>');
-  qtdHint();
-}
+  return pageHead(r?'Editar LNT':'Nova LNT',r?r.tema:'Preencha o plano; o RH valida depois.','<a class="btn" href="#/planejamento">Cancelar</a>')+
+   '<div class="card" style="max-width:860px"><div class="card-b">'+body+'</div>'+
+   '<div class="card-b" style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)"><a class="btn" href="#/planejamento">Cancelar</a><button class="btn primary" type="submit" form="fLnt">Salvar</button></div></div>';
+};
+VIEWS_AFTER.nova=function(){qtdHint()};
 function qtdHint(){
   var q=$('#b3'),b=$('#baseQtd'),h=$('#qtdHint');if(!q||!h)return;
   var d=num(q.value)-num(b.value);
@@ -694,7 +701,7 @@ function salvarLnt(f){
   var up={ciclo:fd.ciclo,mes:fd.mes,criticidade:fd.criticidade,gerencia:fd.gerencia,setor:fd.setor,qtd:Math.round(num(fd.qtd)),baseQtd:Math.round(num(fd.baseQtd)),
    publico:fd.publico.trim(),tema:fd.tema.trim(),cargaHoraria:Math.round(num(fd.cargaHoraria)),origem:fd.origem,lider:fd.lider.trim(),indicador:fd.indicador.trim(),prazoEficacia:num(fd.prazoEficacia)};
   if(ex)Object.assign(ex,up);else S.records.unshift(blank(Object.assign(up,{criadoPor:S.name})));
-  persist();closeDrawer();render();toast(ex?'LNT atualizada.':'LNT registrada. O RH precisa validá-la.');
+  persist();location.hash='#/planejamento';toast(ex?'LNT atualizada.':'LNT registrada. O RH precisa validá-la.');
 }
 
 /* ---------- execução ---------- */
