@@ -398,7 +398,7 @@ var PAGES=[
  {id:'inicio',t:'Central do RH',tg:'Meu painel',i:'home',c:function(){return isRH()?S.records.filter(function(r){return !r.validado}).length:null}},
  {id:'planejamento',t:'Planejamento',tg:'Meus treinamentos',i:'plan',c:function(){return escopo().length}},
  {id:'execucao',t:'Execução',i:'exec'},{id:'eficacia',t:'Eficácia',i:'eff'},
- {id:'painel',t:'Painel',i:'chart',rh:1,g:'Gestão do RH'},{id:'estrutura',t:'Estrutura',i:'org',rh:1,g:'Gestão do RH'},{id:'gestores',t:'Gestores',i:'user',rh:1,g:'Gestão do RH'},{id:'nova',t:'Nova LNT',i:'plan',oculta:1,pai:'planejamento'},{id:'regexec',t:'Registrar execução',i:'exec',oculta:1,pai:'execucao'},{id:'regefic',t:'Avaliar eficácia',i:'eff',oculta:1,pai:'eficacia'},{id:'configuracoes',t:'Configurações',i:'cfg',rh:1,g:'Gestão do RH'}
+ {id:'painel',t:'Painel',i:'chart',rh:1,g:'Gestão do RH'},{id:'estrutura',t:'Estrutura',i:'org',rh:1,g:'Gestão do RH'},{id:'gestores',t:'Gestores',i:'user',rh:1,g:'Gestão do RH'},{id:'nova',t:'Nova LNT',i:'plan',oculta:1,pai:'planejamento'},{id:'detalhe',t:'Treinamento',i:'plan',oculta:1,pai:'planejamento'},{id:'regexec',t:'Registrar execução',i:'exec',oculta:1,pai:'execucao'},{id:'regefic',t:'Avaliar eficácia',i:'eff',oculta:1,pai:'eficacia'},{id:'configuracoes',t:'Configurações',i:'cfg',rh:1,g:'Gestão do RH'}
 ];
 function pTitle(p){return isRH()?p.t:(p.tg||p.t)}
 /* O gestor só enxerga a própria gerência (e treinamentos de todas as gerências); o RH enxerga tudo */
@@ -408,7 +408,7 @@ function hashPath(){return (location.hash||'#/inicio').replace('#/','').split('?
 /* #/nova = novo plano; #/editar/<id> = edita um plano (mesma página, tela cheia) */
 function recId(seg){var h=hashPath().split('/');return h[0]===seg&&h[1]?decodeURIComponent(h[1]):''}
 function editId(){return recId('editar')}
-var ROTA_ID={editar:'nova',executar:'regexec',avaliar:'regefic'};
+var ROTA_ID={treinamento:'detalhe',editar:'nova',executar:'regexec',avaliar:'regefic'};
 function rota(){var h=hashPath().split('/')[0];if(ROTA_ID[h])return ROTA_ID[h];return PAGES.some(function(p){return p.id===h&&(isRH()||!p.rh)})?h:'inicio'}
 function renderNav(){
   var r=rota();
@@ -634,8 +634,11 @@ VIEWS.configuracoes=function(){
 };
 
 /* ---------- detalhe do treinamento (ciclo completo) ---------- */
-function abrirDetalhe(id){
-  var r=S.records.filter(function(x){return x.id===id})[0];if(!r)return;
+function abrirDetalhe(id){location.hash='#/treinamento/'+encodeURIComponent(id)}
+VIEWS.detalhe=function(){
+  var r=S.records.filter(function(x){return x.id===recId('treinamento')})[0];
+  if(!r)return voltar('Treinamento não encontrado','Ele não existe mais.','planejamento');
+  if(!podeNaGerencia(r))return voltar('Sem acesso','Este treinamento pertence a outra gerência.','planejamento');
   var e=etapa(r),p=eficaciaPrazoInfo(r);
   var tl=[
    ['Planejado','Criado '+br(r.criadoEm)+(r.criadoPor?' por '+r.criadoPor:'')+' · '+r.mes+'/'+anoCiclo(r),true],
@@ -651,8 +654,9 @@ function abrirDetalhe(id){
   var foot='<button class="btn" type="button" data-action="whats" data-id="'+esc(r.id)+'">'+ico('msg')+'Mensagem de cobrança</button>'+
    (podeEditarPlano(r)&&podeNaGerencia(r)?'<button class="btn danger" type="button" data-action="excluir" data-id="'+esc(r.id)+'">'+ico('trash')+'Excluir</button><button class="btn" type="button" data-action="editar" data-id="'+esc(r.id)+'">'+ico('edit')+'Editar plano</button>':'')+
    '<button class="btn primary" type="button" data-action="'+(r.statusExecucao==='Realizado'?'avaliar':'executar')+'" data-id="'+esc(r.id)+'">'+(r.statusExecucao==='Realizado'?'Avaliar eficácia':'Registrar execução')+'</button>';
-  openDrawer(r.tema,r.setor===TODOS?r.gerencia:r.setor+' · '+r.gerencia,body,foot);
-}
+  return pageHead(r.tema,(r.setor===TODOS?r.gerencia:r.setor+' · '+r.gerencia),'<button class="btn" type="button" data-action="voltar">Voltar</button>')+
+   '<div class="card" style="max-width:860px"><div class="card-b">'+body+'</div><div class="card-b" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)">'+foot+'</div></div>';
+};
 
 /* ---------- formulário da LNT ---------- */
 function setoresOpts(g,sel){
@@ -944,8 +948,9 @@ document.addEventListener('click',function(ev){
       case 'ver':abrirDetalhe(id);break;
       case 'validar-todas':if(!isRH())break;var pn=S.records.filter(function(x){return !x.validado});if(pn.length&&confirm('Validar as '+pn.length+' LNTs pendentes? O plano delas ficará travado para os gestores.')){pn.forEach(function(x){x.validado=true});persist();render();toast(pn.length+' LNTs validadas.')}break;
       case 'cobrar-ger':cobrarGer(a.dataset.g);break;
-      case 'goto':pendingOpen=id;location.hash='#/'+a.dataset.go;break;
+      case 'goto':abrirDetalhe(id);break;
       case 'close-drawer':closeDrawer();break;
+      case 'voltar':if(history.length>1)history.back();else location.hash='#/planejamento';break;
       case 'close-modal':closeModal();break;
       case 'novo':abrirForm();break;
       case 'editar':abrirForm(id);break;
@@ -958,7 +963,7 @@ document.addEventListener('click',function(ev){
       case 'redef':if(isRH())redefinir(a.dataset.u);break;
       case 'rm-user':if(!isRH())break;var ru=usuarioDe(a.dataset.u);if(ru&&confirm('Remover o acesso de “'+ru.nome+'”? Os treinamentos que ele lançou continuam no sistema.')){S.users=S.users.filter(function(x){return x.usuario!==ru.usuario});persist();render();toast('Acesso removido.')}break;
       case 'validar':ev.stopPropagation();if(!isRH())return;var r=rec(id);r.validado=!r.validado;persist();render();toast(r.validado?'LNT validada. O plano ficou travado para o gestor.':'Validação removida.');break;
-      case 'excluir':var rx=rec(id);if(!rx||!podeEditarPlano(rx))break;if(confirm('Excluir “'+rx.tema+'”? Esta ação não pode ser desfeita.')){S.records=S.records.filter(function(x){return x.id!==id});if(cloud)cloud.remove(id);persist();closeDrawer();render();toast('Registro removido.')}break;
+      case 'excluir':var rx=rec(id);if(!rx||!podeEditarPlano(rx))break;if(confirm('Excluir “'+rx.tema+'”? Esta ação não pode ser desfeita.')){S.records=S.records.filter(function(x){return x.id!==id});if(cloud)cloud.remove(id);persist();if(rota()==='detalhe')location.hash='#/planejamento';else render();toast('Registro removido.')}break;
       case 'restore-qtd':$('#b3').value=$('#baseQtd').value;qtdHint();break;
       case 'rm-anexo':anexoTmp={nome:'',data:''};$('#arqInfo').textContent='Anexo removido ao salvar.';break;
       case 'rm-org':if(!isRH())break;var u=S.org[+a.dataset.i];var uso=S.records.filter(function(x){return x.gerencia===u.gerencia&&x.setor===u.setor}).length;
