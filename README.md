@@ -15,7 +15,7 @@ Cada treinamento passa por cinco etapas, e o sistema sempre mostra em qual ele e
 
 ## Páginas
 
-Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...) e o botão **Nova aba** abre a página atual em outra aba.
+Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...), então dá para abri-la em outra aba do navegador (clique com o botão direito no item do menu).
 
 | Página | Para quê |
 |---|---|

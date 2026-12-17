@@ -248,7 +248,7 @@ var ICONS={
  plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',unlock:'M6 11h12v9H6zM8 11V8a4 4 0 017.5-2',
  edit:'M4 20h4L19 9l-4-4L4 16z',trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',search:'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
  down:'M12 4v11M7 11l5 5 5-5M5 20h14',link:'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
- msg:'M4 5h16v11H9l-5 4z',up:'M12 20V9M7 13l5-5 5 5M5 4h14',tab:'M14 4h6v6M20 4l-9 9M10 6H5v13h13v-5'
+ msg:'M4 5h16v11H9l-5 4z',up:'M12 20V9M7 13l5-5 5 5M5 4h14'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>'}
 
@@ -406,7 +406,6 @@ function render(){
 function pageHead(t,sub,acts){return '<div class="page-head"><div><div class="eyebrow">'+(isRH()?ico('lock')+'Área do RH':'Área do gestor'+(S.gerencia?' · '+esc(S.gerencia):''))+'</div><h1>'+esc(t)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><div class="actions">'+(acts||'')+'</div></div>'}
 function kpi(l,n,s,p){return '<div class="card kpi"><small>'+esc(l)+'</small><div class="n">'+n+'</div><div class="s">'+s+'</div>'+(p==null?'':'<div class="bar"><i style="width:'+Math.min(100,p)+'%"></i></div>')+'</div>'}
 function btnNovo(){return '<button class="btn primary" type="button" data-action="novo">'+ico('plus')+'Nova LNT</button>'}
-function newTabLink(id){return '<a class="btn" href="#/'+id+'" target="_blank" rel="noopener" title="Abrir esta página em uma nova aba">'+ico('tab')+'Nova aba</a>'}
 
 function filtrar(rs){
   return rs.filter(function(r){
@@ -461,7 +460,7 @@ VIEWS.inicio=function(){
   var rs=escopo(), st=stats(rs);
   if(!isRH()){
     var aguard=rs.filter(function(r){return !r.validado}).length;
-    return pageHead('Meu painel','Acompanhe cada treinamento da sua gerência da necessidade até a comprovação de eficácia.',btnNovo()+newTabLink('inicio'))+
+    return pageHead('Meu painel','Acompanhe cada treinamento da sua gerência da necessidade até a comprovação de eficácia.',btnNovo())+
      (aguard?'<div class="notice info"><b>'+aguard+'</b> treinamento(s) seu(s) aguardam a validação do RH. Enquanto isso você ainda pode editá-los.</div>':'')+
      kpisCard(st)+funilCard(st)+atencaoCard(tarefasDe(rs),false);
   }
@@ -474,14 +473,14 @@ VIEWS.inicio=function(){
    cob.map(function(c){return '<div class="todo" style="align-items:center"><div class="body"><b>'+esc(c.g)+'</b><div class="t-sub">'+c.quadro+' colaboradores · '+(c.n?c.n+' treinamento(s), '+c.prev+' vaga(s)':'nenhum treinamento lançado')+'</div></div>'+
      (c.n?pill('Lançada','ok'):pill('Sem LNT','warn')+'<button class="btn sm" type="button" data-action="cobrar-ger" data-g="'+esc(c.g)+'">'+ico('msg')+'Cobrar</button>')+'</div>'}).join('')+'</div>';
   return pageHead('Central do RH','Você é o dono deste processo: valide as LNTs, veja quem ainda não lançou e cobre as pendências.',
-    btnNovo()+'<button class="btn" type="button" data-action="csv">'+ico('down')+'Exportar planilha</button>'+newTabLink('inicio'))+
+    btnNovo()+'<button class="btn" type="button" data-action="csv">'+ico('down')+'Exportar planilha</button>')+
    kpisCard(st)+'<div class="row2" style="align-items:start;margin-bottom:22px">'+fila+cobertura+'</div>'+funilCard(st)+atencaoCard(tarefasDe(rs),true);
 };
 
 /* ===== PLANEJAMENTO ===== */
 VIEWS.planejamento=function(){
   var rs=filtrar(escopo());
-  return pageHead(isRH()?'Planejamento (LNT)':'Meus treinamentos',isRH()?'Todas as LNTs de todas as gerências. Clique em uma linha para ver o ciclo completo e validar.':'Os treinamentos que a sua gerência pediu. Clique em uma linha para ver o ciclo completo.',btnNovo()+newTabLink('planejamento'))+
+  return pageHead(isRH()?'Planejamento (LNT)':'Meus treinamentos',isRH()?'Todas as LNTs de todas as gerências. Clique em uma linha para ver o ciclo completo e validar.':'Os treinamentos que a sua gerência pediu. Clique em uma linha para ver o ciclo completo.',btnNovo())+
   filtroBar()+'<div class="card"><div class="tablewrap" id="tbl">'+tabelaPlan(rs)+'</div></div>';
 };
 function tabelaPlan(rs){
@@ -498,7 +497,7 @@ function tabelaPlan(rs){
 /* ===== EXECUÇÃO ===== */
 VIEWS.execucao=function(){
   var rs=filtrar(escopo()).filter(function(r){return r.validado||isRH()});
-  var h=pageHead('Execução e presença','Registre quem realmente participou. O número alimenta a adesão do setor e do hospital.',newTabLink('execucao'))+filtroBar();
+  var h=pageHead('Execução e presença','Registre quem realmente participou. O número alimenta a adesão do setor e do hospital.')+filtroBar();
   var grupos=[
    ['Aguardando execução',rs.filter(function(r){return r.statusExecucao==='Planejado'})],
    ['Em andamento',rs.filter(function(r){return r.statusExecucao==='Em Andamento'})],
@@ -527,7 +526,7 @@ VIEWS.eficacia=function(){
   var avaliados=rs.filter(function(r){return r.eficacia!=='Pendente'});
   var aguard=rs.filter(function(r){return r.statusExecucao!=='Realizado'&&r.statusExecucao!=='Reprogramado 2027'&&r.eficacia==='Pendente'});
   var st=stats(escopo());
-  var h=pageHead('Avaliação de eficácia','A eficácia só é medida depois da execução: compare o resultado com o indicador combinado na LNT, dentro do prazo.',newTabLink('eficacia'))+
+  var h=pageHead('Avaliação de eficácia','A eficácia só é medida depois da execução: compare o resultado com o indicador combinado na LNT, dentro do prazo.')+
   '<div class="grid4" style="grid-template-columns:repeat(3,1fr)">'+kpi('Eficácia comprovada',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+
   kpi('A avaliar agora',aAvaliar.length,'executados, sem parecer',null)+kpi('Nota média de reação',mediaReacao(),'escala de 0 a 10',null)+'</div>'+filtroBar();
   h+='<div class="card" style="margin-bottom:18px"><div class="card-h"><h2>A avaliar</h2><span class="pill idle">'+aAvaliar.length+'</span></div>'+
@@ -561,7 +560,7 @@ VIEWS.painel=function(){
   var st=stats(S.records);
   var crit={Alta:0,'Média':0,Baixa:0};S.records.forEach(function(r){crit[r.criticidade]=(crit[r.criticidade]||0)+1});
   return pageHead('Painel gerencial','Consolidado por gerência. Treinamentos de “todas as gerências” aparecem em linha própria, sem duplicar nas demais.',
-   '<button class="btn" type="button" data-action="print">Imprimir</button><button class="btn" type="button" data-action="csv">'+ico('down')+'Exportar planilha</button>'+newTabLink('painel'))+
+   '<button class="btn" type="button" data-action="print">Imprimir</button><button class="btn" type="button" data-action="csv">'+ico('down')+'Exportar planilha</button>')+
   '<div class="grid4">'+kpi('Horas-pessoa planejadas',st.horasPlan,'previstos × carga horária',null)+kpi('Horas-pessoa realizadas',st.horasReal,'efetivos × carga horária',pct(st.horasReal,st.horasPlan))+
    kpi('Adesão',st.adesao+'%','só turmas já realizadas ou em andamento',st.adesao)+kpi('Eficácia',st.eficaciaPct+'%',st.eficazes+' de '+st.avaliados+' avaliados',st.eficaciaPct)+'</div>'+
   '<div class="card" style="margin-bottom:22px"><div class="card-h"><h2>Adesão por gerência</h2></div><div class="card-b">'+
@@ -577,7 +576,7 @@ VIEWS.painel=function(){
 /* ===== ESTRUTURA ===== */
 VIEWS.estrutura=function(){
   var gs=gerencias();
-  return pageHead('Gerências e setores','Quadro oficial de colaboradores. Ao escolher um setor na LNT, o número de participantes é preenchido a partir daqui.',newTabLink('estrutura'))+
+  return pageHead('Gerências e setores','Quadro oficial de colaboradores. Ao escolher um setor na LNT, o número de participantes é preenchido a partir daqui.')+
   '<div class="notice info"><b>'+quadroTotal()+'</b> colaboradores ativos em <b>'+S.org.length+'</b> setores e <b>'+gs.length+'</b> gerências.</div>'+
   (isRH()?'<form class="card" data-form="org" style="margin-bottom:18px"><div class="card-b"><div class="orgform" style="display:grid;grid-template-columns:1fr 2fr 120px auto;gap:10px;align-items:end">'+
    '<div><label for="og">Gerência</label><input id="og" name="gerencia" list="dg" required placeholder="Ex.: Assistencial"><datalist id="dg">'+gs.map(function(g){return '<option value="'+esc(g)+'">'}).join('')+'</datalist></div>'+
