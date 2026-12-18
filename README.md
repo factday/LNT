@@ -28,6 +28,7 @@ Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...), então 
 | Painel | Adesão, horas, meses e prioridades por gerência |
 | Estrutura | Quadro oficial de gerências e setores (base do cálculo de participantes) |
 | Gestores | (RH) Cadastro de quem acessa: usuário, gerência e senha inicial; redefinir e remover |
+| Bloco de notas | Todos os participantes (RH e gestores) anotam ideias, problemas e dúvidas sobre o protótipo. Cada pessoa edita e exclui só as próprias notas (o RH edita e exclui todas). As notas ficam no navegador; para compartilhar, use "Baixar notas (.txt)". Entram no backup |
 | Configurações | Endereço do sistema, minha senha, exportação e backup |
 
 ## Identidade visual
