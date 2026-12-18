@@ -7,7 +7,7 @@ Abra o arquivo no navegador ou publique-o em qualquer hospedagem estática.
 
 Cada treinamento passa por cinco etapas, e o sistema sempre mostra em qual ele está:
 
-1. **Planejar**: o gestor lança a necessidade (quem ministra, quem recebe, participantes, indicador de eficácia e prazo). **Quem ministra** e **quem recebe** são separados: a Qualidade ou a TI podem dar um treinamento para outro setor ou gerência. A quantidade prevista vem do quadro de quem recebe, e passar do quadro **só gera aviso**, nunca bloqueia (nem no plano, nem na execução). O treinamento continua pertencendo à gerência que ministra.
+1. **Planejar**: o gestor lança a necessidade (quem ministra, quem recebe, participantes, indicador de eficácia e prazo). **Quem ministra** e **quem recebe** são separados: a Qualidade ou a TI podem dar um treinamento para outro setor ou gerência. Quem recebe é uma gerência com **um ou mais setores marcados**, e a quantidade prevista é a soma do quadro desses setores, e passar do quadro **só gera aviso**, nunca bloqueia (nem no plano, nem na execução). O treinamento continua pertencendo à gerência que ministra.
 2. **Validar**: o RH valida. Depois disso o gestor não edita nem exclui o plano.
 3. **Executar**: registra-se quem realmente participou e se a lista de presença foi conferida.
 4. **Avaliar reação**: nota de 0 a 10.
@@ -20,7 +20,7 @@ Cada página tem endereço próprio (`#/planejamento`, `#/eficacia`...), então 
 | Página | Para quê |
 |---|---|
 | Início | Indicadores, funil das 5 etapas e lista do que precisa de atenção |
-| Planejamento | Tabela da LNT e filtros. Clicar numa linha abre a página do treinamento (`#/treinamento/<id>`) com a linha do tempo |
+| Planejamento | Quatro cartões por tipo (NR, ONA, Comportamental, Técnico) que filtram a tabela, mais filtros. Clicar numa linha abre a página do treinamento (`#/treinamento/<id>`) com a linha do tempo |
 | Nova LNT / Editar | Formulário em página inteira (`#/nova`, `#/editar/<id>`) |
 | Registrar execução / Avaliar eficácia | Também em página inteira (`#/executar/<id>`, `#/avaliar/<id>`); o menu mantém Execução ou Eficácia ativo |
 | Execução | Registro de participantes efetivos e presença, agrupado por situação |
@@ -56,6 +56,10 @@ O RH é o dono do processo, então as duas áreas são diferentes:
 | Dados vistos | Todas as gerências | Só a própria gerência e treinamentos de "todas as gerências" |
 | Validar LNT | Sim, individual ou em lote | Não |
 | Páginas do RH por endereço | Acesso | Redirecionado ao Meu painel |
+
+## Campos do plano
+
+Tipo (NR, ONA, Comportamental ou Técnico), objetivo esperado (obrigatório), metodologia (8 opções) e modalidade (Presencial, Semipresencial ou EAD). Na execução, o gestor marca também **quais setores participaram**. O Painel mostra o consolidado por tipo e o CSV traz todos esses campos.
 
 ## Regras de negócio
 
