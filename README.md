@@ -7,7 +7,7 @@ Abra o arquivo no navegador ou publique-o em qualquer hospedagem estática.
 
 Cada treinamento passa por cinco etapas, e o sistema sempre mostra em qual ele está:
 
-1. **Planejar**: o gestor lança a necessidade (gerência, setor, participantes, indicador de eficácia e prazo).
+1. **Planejar**: o gestor lança a necessidade (quem ministra, quem recebe, participantes, indicador de eficácia e prazo). **Quem ministra** e **quem recebe** são separados: a Qualidade ou a TI podem dar um treinamento para outro setor ou gerência. A quantidade prevista vem do quadro de quem recebe, e passar do quadro **só gera aviso**, nunca bloqueia (nem no plano, nem na execução). O treinamento continua pertencendo à gerência que ministra.
 2. **Validar**: o RH valida. Depois disso o gestor não edita nem exclui o plano.
 3. **Executar**: registra-se quem realmente participou e se a lista de presença foi conferida.
 4. **Avaliar reação**: nota de 0 a 10.
