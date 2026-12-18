@@ -72,6 +72,10 @@ label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
 .card-b{padding:18px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
 .kpi{padding:16px 18px}
+.nota{margin-bottom:10px}
+.nota-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.nota-t{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nota-a{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 button.tipo{font:inherit;text-align:left;cursor:pointer;width:100%;color:inherit}
 button.tipo:hover{border-color:var(--brand)}
 button.tipo.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--tint)}
@@ -286,7 +290,7 @@ var ICONS={
  plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',unlock:'M6 11h12v9H6zM8 11V8a4 4 0 017.5-2',
  edit:'M4 20h4L19 9l-4-4L4 16z',trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',search:'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
  down:'M12 4v11M7 11l5 5 5-5M5 20h14',link:'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
- msg:'M4 5h16v11H9l-5 4z',up:'M12 20V9M7 13l5-5 5 5M5 4h14',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'
+ note:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',msg:'M4 5h16v11H9l-5 4z',up:'M12 20V9M7 13l5-5 5 5M5 4h14',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>'}
 
@@ -324,16 +328,16 @@ function seed(){return [
 ]}
 
 /* ---------- armazenamento (local por padrão) ---------- */
-var K={rec:'lnt.records.v2',org:'lnt.org.v2',cfg:'lnt.cfg.v2',ses:'lnt.session.v3',users:'lnt.users.v2'};
+var K={rec:'lnt.records.v2',org:'lnt.org.v2',cfg:'lnt.cfg.v2',ses:'lnt.session.v3',users:'lnt.users.v2',notes:'lnt.notes.v1'};
 function load(k,def){try{var v=JSON.parse(localStorage.getItem(k));return v==null?def:v}catch(e){return def}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Sem espaço no navegador. Exporte um backup e remova anexos.');return false}}
 var S={
  records:(load(K.rec,null)||seed()).map(function(x){return blank(x)}), org:load(K.org,null)||ORG0.slice(),
- users:load(K.users,[]), cfg:load(K.cfg,{admin:null}),
+ users:load(K.users,[]), notes:load(K.notes,[]), cfg:load(K.cfg,{admin:null}),
  role:'', name:'', cargo:'', gerencia:'', usuario:''
 };
 var cloud=null; // adaptador Firebase, se configurado
-function persist(){save(K.rec,S.records);save(K.org,S.org);save(K.cfg,S.cfg);save(K.users,S.users);if(cloud)cloud.push()}
+function persist(){save(K.rec,S.records);save(K.org,S.org);save(K.cfg,S.cfg);save(K.users,S.users);save(K.notes,S.notes);if(cloud)cloud.push()}
 if(!load(K.rec,null)){persist()}
 
 /* ---------- regras de negócio ---------- */
@@ -428,7 +432,7 @@ function closeModal(){$('#modal').classList.remove('on')}
 var PAGES=[
  {id:'inicio',t:'Central do RH',tg:'Meu painel',i:'home',c:function(){return isRH()?S.records.filter(function(r){return !r.validado}).length:null}},
  {id:'planejamento',t:'Planejamento',tg:'Meus treinamentos',i:'plan',c:function(){return escopo().length}},
- {id:'execucao',t:'Execução',i:'exec'},{id:'eficacia',t:'Eficácia',i:'eff'},
+ {id:'execucao',t:'Execução',i:'exec'},{id:'eficacia',t:'Eficácia',i:'eff'},{id:'notas',t:'Bloco de notas',i:'note'},
  {id:'painel',t:'Painel',i:'chart',rh:1,g:'Gestão do RH'},{id:'estrutura',t:'Estrutura',i:'org',rh:1,g:'Gestão do RH'},{id:'gestores',t:'Gestores',i:'user',rh:1,g:'Gestão do RH'},{id:'nova',t:'Nova LNT',i:'plan',oculta:1,pai:'planejamento'},{id:'detalhe',t:'Treinamento',i:'plan',oculta:1,pai:'planejamento'},{id:'regexec',t:'Registrar execução',i:'exec',oculta:1,pai:'execucao'},{id:'regefic',t:'Avaliar eficácia',i:'eff',oculta:1,pai:'eficacia'},{id:'configuracoes',t:'Configurações',i:'cfg',rh:1,g:'Gestão do RH'}
 ];
 function pTitle(p){return isRH()?p.t:(p.tg||p.t)}
@@ -624,6 +628,46 @@ function evidLinks(r){
 }
 
 /* ===== PAINEL ===== */
+/* ===== BLOCO DE NOTAS (protótipo) ===== */
+var NOTA_TIPOS=['Ideia','Problema','Dúvida','Observação'];
+function meuId(){return isRH()?'rh':'g:'+(S.usuario||S.name)}
+function podeNota(n){return isRH()||n.por===meuId()}
+function dataHora(iso){var d=new Date(iso);return isNaN(d)?'':d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function notaCard(n){
+  return '<div class="card nota"><div class="card-b"><div class="nota-h">'+pill(n.tipo,n.tipo==='Problema'?'bad':n.tipo==='Dúvida'?'warn':'idle')+'<span class="t-sub"><b>'+esc(n.autor)+'</b>'+(n.papel?' · '+esc(n.papel):'')+' · '+esc(dataHora(n.criadoEm))+(n.editadoEm?' · editada':'')+'</span></div>'+
+   '<p class="nota-t">'+esc(n.texto)+'</p>'+
+   (podeNota(n)?'<div class="nota-a"><button class="btn sm" type="button" data-action="nota-edit" data-id="'+esc(n.id)+'">'+ico('edit')+'Editar</button><button class="btn sm danger" type="button" data-action="nota-del" data-id="'+esc(n.id)+'">'+ico('trash')+'Excluir</button></div>':'')+'</div></div>';
+}
+VIEWS.notas=function(){
+  var lista=S.notes.filter(function(n){return !filtro.nota||n.tipo===filtro.nota}).slice().sort(function(a,b){return String(b.criadoEm).localeCompare(String(a.criadoEm))});
+  return pageHead('Bloco de notas','Espaço para os participantes anotarem ideias, problemas e dúvidas sobre o protótipo.','<button class="btn" type="button" data-action="notas-txt">'+ico('down')+'Baixar notas (.txt)</button>')+
+  '<div class="panel" style="max-width:860px;margin-bottom:16px">Protótipo: as notas ficam salvas <b>neste navegador</b>. Para compartilhar com o grupo, baixe o arquivo .txt e envie. Escrever aqui não altera nenhum dado do sistema.</div>'+
+  '<form class="card" data-form="nota" style="max-width:860px;margin-bottom:22px" novalidate><div class="card-b"><div class="row2" style="grid-template-columns:200px 1fr;margin-bottom:12px"><div class="field" style="margin:0"><label for="nt">Tipo</label><select id="nt" name="tipo">'+NOTA_TIPOS.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></div><div class="field" style="margin:0;align-self:end"><span class="t-sub">Escrevendo como <b>'+esc(S.name)+'</b>'+(isRH()?' · RH':S.gerencia?' · '+esc(S.gerencia):'')+'</span></div></div>'+
+   '<div class="field"><label for="nx">Nota</label><textarea id="nx" name="texto" rows="4" maxlength="2000" placeholder="Ex.: Na tela de Planejamento, faltou um filtro por setor."></textarea></div>'+
+   '<div class="err" id="notaErr" role="alert"></div><div style="display:flex;justify-content:flex-end"><button class="btn primary" type="submit">'+ico('plus')+'Adicionar nota</button></div></div></form>'+
+  '<div style="max-width:860px"><div class="card-h" style="padding:0 0 10px;border:0"><h2>'+S.notes.length+(S.notes.length===1?' nota':' notas')+'</h2><div><label class="sr" for="nf">Filtrar por tipo</label><select id="nf" data-filter="nota"><option value="">Todos os tipos</option>'+NOTA_TIPOS.map(function(t){return '<option'+(filtro.nota===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div></div>'+
+   (lista.length?lista.map(notaCard).join(''):empty('Nenhuma nota ainda','Escreva a primeira acima.'))+'</div>';
+};
+function salvarNota(f){
+  var tipo=f.elements.tipo.value,tx=String(f.elements.texto.value||'').trim(),err=$('#notaErr');
+  if(!tx){err.textContent='Escreva a nota antes de adicionar.';return}
+  S.notes.unshift({id:uid(),tipo:NOTA_TIPOS.indexOf(tipo)>=0?tipo:'Observação',texto:tx.slice(0,2000),autor:S.name,papel:isRH()?'RH':(S.gerencia||'Gestor'),por:meuId(),criadoEm:new Date().toISOString(),editadoEm:''});
+  persist();render();toast('Nota adicionada.');
+}
+function editarNota(id){
+  var n=S.notes.filter(function(x){return x.id===id})[0];if(!n||!podeNota(n))return;
+  openModal('<h2>Editar nota</h2><form data-form="notaedit" novalidate><input type="hidden" name="id" value="'+esc(n.id)+'"><div class="field"><label for="ne1">Tipo</label><select id="ne1" name="tipo">'+NOTA_TIPOS.map(function(t){return '<option'+(t===n.tipo?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div><div class="field"><label for="ne2">Nota</label><textarea id="ne2" name="texto" rows="5" maxlength="2000">'+esc(n.texto)+'</textarea></div><div class="err" id="neErr" role="alert"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>');
+}
+function salvarNotaEdit(f){
+  var n=S.notes.filter(function(x){return x.id===f.elements.id.value})[0],tx=String(f.elements.texto.value||'').trim();
+  if(!n||!podeNota(n))return;if(!tx){$('#neErr').textContent='A nota não pode ficar vazia.';return}
+  n.texto=tx.slice(0,2000);n.tipo=NOTA_TIPOS.indexOf(f.elements.tipo.value)>=0?f.elements.tipo.value:n.tipo;n.editadoEm=new Date().toISOString();
+  persist();closeModal();render();toast('Nota atualizada.');
+}
+function notasTxt(){
+  var t='NOTAS DO PROTÓTIPO · LNT Hospital Amecor\r\nGeradas em '+dataHora(new Date().toISOString())+'\r\n\r\n'+S.notes.slice().sort(function(a,b){return String(a.criadoEm).localeCompare(String(b.criadoEm))}).map(function(n){return '['+n.tipo+'] '+n.autor+(n.papel?' ('+n.papel+')':'')+' · '+dataHora(n.criadoEm)+'\r\n'+n.texto+'\r\n'}).join('\r\n');
+  baixar('Notas_LNT_'+todayISO()+'.txt','text/plain;charset=utf-8','\uFEFF'+t);
+}
 VIEWS.painel=function(){
   var linhas=gerencias().concat([TODAS]).map(function(g){
     var rs=S.records.filter(function(r){return r.gerencia===g}),s=stats(rs);
@@ -1021,6 +1065,9 @@ document.addEventListener('click',function(ev){
       case 'validar-todas':if(!isRH())break;var pn=S.records.filter(function(x){return !x.validado});if(pn.length&&confirm('Validar as '+pn.length+' LNTs pendentes? O plano delas ficará travado para os gestores.')){pn.forEach(function(x){x.validado=true});persist();render();toast(pn.length+' LNTs validadas.')}break;
       case 'cobrar-ger':cobrarGer(a.dataset.g);break;
       case 'goto':abrirDetalhe(id);break;
+      case 'nota-edit':editarNota(id);break;
+      case 'nota-del':var nd=S.notes.filter(function(x){return x.id===id})[0];if(nd&&podeNota(nd)&&confirm('Excluir esta nota?')){S.notes=S.notes.filter(function(x){return x.id!==id});persist();render();toast('Nota excluída.')}break;
+      case 'notas-txt':notasTxt();break;
       case 'close-drawer':closeDrawer();break;
       case 'voltar':if(history.length>1)history.back();else location.hash='#/planejamento';break;
       case 'close-modal':closeModal();break;
@@ -1043,7 +1090,7 @@ document.addEventListener('click',function(ev){
       case 'rm-org':if(!isRH())break;var u=S.org[+a.dataset.i];var uso=S.records.filter(function(x){return x.gerencia===u.gerencia&&x.setor===u.setor}).length;
         if(confirm('Remover “'+u.setor+'”?'+(uso?'\n\nAtenção: '+uso+' treinamento(s) usam este setor e continuarão exibindo o nome.':''))){S.org.splice(+a.dataset.i,1);persist();render();toast('Setor removido.')}break;
       case 'csv':csv();toast('Planilha exportada.');break;
-      case 'backup':baixar('Amecor_LNT_backup_'+todayISO()+'.json','application/json',JSON.stringify({v:3,records:S.records,org:S.org,users:S.users},null,1));toast('Backup baixado.');break;
+      case 'backup':baixar('Amecor_LNT_backup_'+todayISO()+'.json','application/json',JSON.stringify({v:4,records:S.records,org:S.org,users:S.users,notes:S.notes},null,1));toast('Backup baixado.');break;
       case 'print':window.print();break;
       case 'copy-link':$('#lk').select();try{document.execCommand('copy');toast('Link copiado.')}catch(e){}break;
       case 'reset':if(isRH()&&confirm('Substituir TODOS os dados atuais pelos dados de exemplo? Faça um backup antes.')){S.records=seed();S.org=ORG0.slice();persist();render();toast('Dados de exemplo restaurados.')}break;
@@ -1059,7 +1106,7 @@ document.addEventListener('keydown',function(ev){
 document.addEventListener('submit',function(ev){
   var f=ev.target.closest('[data-form]');if(!f)return;ev.preventDefault();
   switch(f.dataset.form){
-    case 'lnt':salvarLnt(f);break;case 'exec':salvarExec(f);break;case 'efic':salvarEfic(f);break;case 'minhasenha':salvarMinhaSenha(f);break;case 'gestor':cadastrarGestor(f);break;case 'redef':salvarRedef(f);break;
+    case 'nota':salvarNota(f);break;case 'notaedit':salvarNotaEdit(f);break;case 'lnt':salvarLnt(f);break;case 'exec':salvarExec(f);break;case 'efic':salvarEfic(f);break;case 'minhasenha':salvarMinhaSenha(f);break;case 'gestor':cadastrarGestor(f);break;case 'redef':salvarRedef(f);break;
     case 'org':if(!isRH())break;var d=new FormData(f),g=String(d.get('gerencia')).trim(),s=String(d.get('setor')).trim().toUpperCase(),a=Math.round(num(d.get('ativos')));if(!g||!s||a<0)break;
       var e=S.org.filter(function(u){return u.gerencia===g&&u.setor===s})[0];if(e)e.ativos=a;else S.org.push({gerencia:g,setor:s,ativos:a});
       S.org.sort(function(x,y){return x.gerencia.localeCompare(y.gerencia,'pt-BR')||x.setor.localeCompare(y.setor,'pt-BR')});persist();render();toast('Estrutura atualizada.');break;
@@ -1087,7 +1134,7 @@ document.addEventListener('change',function(ev){
     var fl=t.files[0];if(!fl||!isRH())return;
     var r2=new FileReader();r2.onload=function(){try{var j=JSON.parse(r2.result);if(!Array.isArray(j.records)||!Array.isArray(j.org))throw 0;
       if(!confirm('Substituir os dados atuais por '+j.records.length+' treinamento(s) do backup?'))return;
-      S.records=j.records.map(function(x){return blank(x)});S.org=j.org;if(Array.isArray(j.users))S.users=j.users;persist();render();toast('Backup restaurado.')}catch(e){toast('Arquivo de backup inválido.')}};r2.readAsText(fl);
+      S.records=j.records.map(function(x){return blank(x)});S.org=j.org;if(Array.isArray(j.users))S.users=j.users;if(Array.isArray(j.notes))S.notes=j.notes.filter(function(n){return n&&typeof n.texto==='string'}).map(function(n){return {id:String(n.id||uid()),tipo:NOTA_TIPOS.indexOf(n.tipo)>=0?n.tipo:'Observação',texto:n.texto.slice(0,2000),autor:String(n.autor||''),papel:String(n.papel||''),por:String(n.por||''),criadoEm:String(n.criadoEm||''),editadoEm:String(n.editadoEm||'')}});persist();render();toast('Backup restaurado.')}catch(e){toast('Arquivo de backup inválido.')}};r2.readAsText(fl);
   }
 });
 var pendingOpen=null;
